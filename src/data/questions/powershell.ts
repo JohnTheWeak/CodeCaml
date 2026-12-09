@@ -1756,7 +1756,7 @@ Get-Command -Module ServerTools`,
     title: 'Draw a Christmas Tree',
     difficulty: 'Beginner',
     description:
-      'Use a loop over `1..4` and PowerShell string multiplication (`" " * ...` and `"*" * ...`) to print a centered 4-row Christmas tree: row 1 has 3 spaces + 1 star, row 2 has 2 spaces + 3 stars, row 3 has 1 space + 5 stars, row 4 has 0 spaces + 7 stars.',
+      'Build a mini script that prints a centered 4-row Christmas tree: row 1 has 3 spaces + 1 star (`*`), row 2 has 2 spaces + 3 stars (`***`), row 3 has 1 space + 5 stars (`*****`), and row 4 has 0 spaces + 7 stars (`*******`). Build it any way you like (`foreach`, `for`, string multiplication, or your own logic).',
     shortExplanation:
       'PowerShell lets you repeat any string with `*` (like `"*" * 5` → `"*****"`) and loop cleanly with ranges like `1..4`. For row `$i`, spaces = `4 - $i` and stars = `2 * $i - 1`.',
     contextNote: 'Expected shape:\n   *\n  ***\n *****\n*******',
@@ -1771,8 +1771,11 @@ Get-Command -Module ServerTools`,
         counterName: 'rows',
       },
     },
-    challengeStarter: `# Loop $i from 1 to 4 using foreach ($i in 1..4) or for ($i = 1; $i -le 4; $i++)
-# Print (" " * (4 - $i)) + ("*" * (2 * $i - 1)) for each row
+    challengeStarter: `# Print a centered 4-row Christmas tree (any approach you like!)
+#    *
+#   ***
+#  *****
+# *******
 `,
     guided: {
       kind: 'fill-blank',
@@ -1815,7 +1818,7 @@ Get-Command -Module ServerTools`,
     title: 'Rocket Launch Countdown (5..1)',
     difficulty: 'Beginner',
     description:
-      'Use PowerShell\'s reverse range `5..1` inside `foreach` to print `5`, `4`, `3`, `2`, `1` on separate lines, then print `"Blast off!"` after the loop finishes.',
+      'Build a rocket launch countdown that prints `5`, `4`, `3`, `2`, `1` on separate lines, followed by `"Blast off!"`. Construct it however you like (`5..1`, a `for` loop, an array, etc.).',
     shortExplanation:
       'Unlike many languages that need a reverse step argument, PowerShell\'s `..` range operator counts backwards automatically when the start is higher than the end (`5..1`).',
     visual: {
@@ -1829,8 +1832,7 @@ Get-Command -Module ServerTools`,
         counterName: 'ticks',
       },
     },
-    challengeStarter: `# Loop backwards from 5 to 1 using foreach ($n in 5..1) and output each number
-# After the loop, output "Blast off!"
+    challengeStarter: `# Print a countdown from 5 down to 1, then output "Blast off!" (build it your way)
 `,
     guided: {
       kind: 'fill-blank',
@@ -1855,7 +1857,6 @@ Write-Output "Blast off!"`,
     relatedCheatsheetIds: ['ps-cs-loops'],
     validation: {
       psChecks: [
-        { label: 'Uses reverse range `5..1`', type: 'command_includes', expected: '5..1' },
         { label: 'Counts down 5 to 1 and prints Blast off!', type: 'stdout_exact', expected: '5\n4\n3\n2\n1\nBlast off!' },
       ],
     },
@@ -1868,7 +1869,7 @@ Write-Output "Blast off!"`,
     title: 'Playing Card Deck Generator',
     difficulty: 'Easy',
     description:
-      'Build the card generator for a mini card game: given `$suits = @("Hearts", "Spades")` and `$ranks = @("A", "K", "Q")`, use nested `foreach` loops (outer `$suit`, inner `$rank`) to output every card as `"$rank of $suit"`.',
+      'Build a mini card-deck generator: given `$suits = @("Hearts", "Spades")` and `$ranks = @("A", "K", "Q")`, output all 6 cards formatted as `"$rank of $suit"` (Hearts first, then Spades). Use any loop or structure you prefer.',
     shortExplanation:
       'Nested `foreach` loops pair every item of the outer list with every item of the inner list — the classic pattern for generating card decks, game boards, or combinations.',
     visual: {
@@ -1887,8 +1888,7 @@ Write-Output "Blast off!"`,
     challengeStarter: `$suits = @("Hearts", "Spades")
 $ranks = @("A", "K", "Q")
 
-# Use nested foreach loops (outer $suit, inner $rank)
-# Output "$rank of $suit" for every card
+# Generate and output all 6 cards ("A of Hearts", ..., "Q of Spades") — your own way!
 `,
     guided: {
       kind: 'fill-blank',
@@ -1921,7 +1921,6 @@ foreach ($suit in $suits) {
     relatedCheatsheetIds: ['ps-cs-loops', 'ps-cs-vars'],
     validation: {
       psChecks: [
-        { label: 'Uses `foreach` loops', type: 'command_includes', expected: 'foreach' },
         {
           label: 'Generates all 6 cards in order',
           type: 'stdout_exact',
@@ -1938,7 +1937,7 @@ foreach ($suit in $suits) {
     title: 'Dice Duel Winner Function',
     difficulty: 'Easy',
     description:
-      'Write a game helper `function Get-RoundWinner { param($Player, $Cpu) ... }` that outputs `"Player Wins"` when `$Player -gt $Cpu`, `"CPU Wins"` when `$Player -lt $Cpu`, or `"Draw"` on a tie. Call it twice: `Get-RoundWinner 6 4` and `Get-RoundWinner 3 3`.',
+      'Build a dice-duel winner checker that compares a Player roll vs. a CPU roll and outputs `"Player Wins"` when Player is higher, `"CPU Wins"` when CPU is higher, or `"Draw"` on a tie. Test it with two rounds: **(6 vs 4)** and **(3 vs 3)** — structure it any way you like.',
     shortExplanation:
       'Game rules map directly to `if / elseif / else` branches inside a reusable `Verb-Noun` function using dash comparison operators (`-gt`, `-lt`).',
     visual: {
@@ -1955,9 +1954,8 @@ foreach ($suit in $suits) {
         falseBranch: 'Player <= CPU → "Draw" or "CPU Wins"',
       },
     },
-    challengeStarter: `# Define function Get-RoundWinner { param($Player, $Cpu) ... }
-# Output "Player Wins", "CPU Wins", or "Draw"
-# Call Get-RoundWinner 6 4 and Get-RoundWinner 3 3
+    challengeStarter: `# Compare Player vs CPU dice rolls -> "Player Wins", "CPU Wins", or "Draw"
+# Run two test rounds: (6 vs 4) and (3 vs 3) — build it your own way!
 `,
     guided: {
       kind: 'fill-blank',
@@ -2000,7 +1998,6 @@ Get-RoundWinner 3 3`,
     relatedCheatsheetIds: ['ps-cs-func'],
     validation: {
       psChecks: [
-        { label: 'Defines `Get-RoundWinner` function', type: 'command_includes', expected: 'function' },
         { label: 'Outputs Player Wins then Draw', type: 'stdout_exact', expected: 'Player Wins\nDraw' },
       ],
     },
@@ -2013,7 +2010,7 @@ Get-RoundWinner 3 3`,
     title: 'Poker Pair Detector (Group-Object)',
     difficulty: 'Core',
     description:
-      'Given a 5-card Poker hand `$hand` of `[PSCustomObject]` cards (containing two Kings `"K"`), pipe `$hand` into `Group-Object Rank`, filter for groups where `$_.Count -eq 2`, and select `Name, Count` to detect the Pair.',
+      'Given a 5-card Poker hand `$hand` (containing two Kings `"K"`), find the matching Pair and output its rank (`K`) and count (`2`). Solve it however you like — a pipeline (`Group-Object`) or your own loop!',
     shortExplanation:
       'PowerShell\'s object pipeline makes card-game logic effortless: `Group-Object Rank` counts matching cards automatically, and `Where-Object { $_.Count -eq 2 }` spots any Pair in one readable line.',
     contextNote: 'The 5-card hand contains: K♥, K♠, 9♣, 4♦, 2♥ — one Pair of Kings (`K`, Count `2`).',
@@ -2040,7 +2037,7 @@ Get-RoundWinner 3 3`,
     [PSCustomObject]@{ Rank = "2"; Suit = "Hearts" }
 )
 
-# Pipe $hand into Group-Object Rank | Where-Object { $_.Count -eq 2 } | Select-Object Name, Count
+# Find the Pair in $hand and output its rank (K) and count (2) — any approach works!
 `,
     guided: {
       kind: 'fill-blank',
@@ -2075,9 +2072,8 @@ $hand | Group-Object Rank | Where-Object { $_.Count -eq 2 } | Select-Object Name
     relatedCheatsheetIds: ['ps-cs-measure', 'ps-cs-where'],
     validation: {
       psChecks: [
-        { label: 'Uses `Group-Object`', type: 'command_includes', expected: 'group-object' },
-        { label: 'Detects exactly 1 pair', type: 'object_count', expected: 1 },
-        { label: 'Identifies rank `K`', type: 'object_field_values', target: 'Name', expected: ['K'] },
+        { label: 'Identifies the paired rank `K` in output', type: 'stdout_includes', expected: 'K' },
+        { label: 'Reports pair count `2` in output', type: 'stdout_includes', expected: '2' },
       ],
     },
   },
@@ -2089,7 +2085,7 @@ $hand | Group-Object Rank | Where-Object { $_.Count -eq 2 } | Select-Object Name
     title: 'Mini Poker Hand Evaluator (Test-PokerHand)',
     difficulty: 'Interview',
     description:
-      'Build a playable Poker hand evaluator `function Test-PokerHand { param($Ranks, $Suits) ... }`: if `$Suits | Sort-Object -Unique` has `.Count -eq 1`, output `"Flush"`. Otherwise find the largest matching rank group (`$Ranks | Group-Object | Sort-Object Count -Descending | Select-Object -First 1`) and output `"Four of a Kind"` (`4`), `"Three of a Kind"` (`3`), `"One Pair"` (`2`), or `"High Card"`. Test it on a Flush, Three of a Kind, and One Pair!',
+      'Build a Mini Poker Hand Evaluator that classifies 5-card hands as `"Flush"` (all 5 same suit), `"Four of a Kind"`, `"Three of a Kind"`, `"One Pair"`, or `"High Card"`. Evaluate these 3 test hands in order so your script outputs `Flush`, `Three of a Kind`, and `One Pair` — build the logic however you want!',
     shortExplanation:
       'Combining `Sort-Object -Unique` (for suits) and `Group-Object | Sort-Object Count -Descending | Select-Object -First 1` (for ranks) evaluates real Poker hands cleanly using pure PowerShell pipelines.',
     visual: {
@@ -2106,11 +2102,11 @@ $hand | Group-Object Rank | Where-Object { $_.Count -eq 2 } | Select-Object Name
         ],
       },
     },
-    challengeStarter: `# Write function Test-PokerHand { param($Ranks, $Suits) ... }
-# 1. $uniqueSuits = $Suits | Sort-Object -Unique  -> if .Count -eq 1, output "Flush"
-# 2. Else $top = $Ranks | Group-Object | Sort-Object Count -Descending | Select-Object -First 1
-#    4 -> "Four of a Kind", 3 -> "Three of a Kind", 2 -> "One Pair", else "High Card"
-# 3. Test with Flush, Three of a Kind, and One Pair hands
+    challengeStarter: `# Build your own Poker hand evaluator ("Flush", "Four of a Kind", "Three of a Kind", "One Pair", "High Card")
+# Evaluate these 3 hands in order:
+#   Hand 1: Ranks @("A","K","Q","9","2"), Suits @("Hearts","Hearts","Hearts","Hearts","Hearts")  -> Flush
+#   Hand 2: Ranks @("K","K","K","7","2"), Suits @("Hearts","Spades","Clubs","Diamonds","Hearts") -> Three of a Kind
+#   Hand 3: Ranks @("J","J","8","4","2"), Suits @("Hearts","Spades","Clubs","Diamonds","Clubs")  -> One Pair
 `,
     guided: {
       kind: 'fill-blank',
@@ -2171,8 +2167,6 @@ Test-PokerHand -Ranks @("J","J","8","4","2") -Suits @("Hearts","Spades","Clubs",
     relatedCheatsheetIds: ['ps-cs-measure', 'ps-cs-func'],
     validation: {
       psChecks: [
-        { label: 'Uses `Sort-Object -Unique`', type: 'command_includes', expected: '-unique' },
-        { label: 'Uses `Group-Object`', type: 'command_includes', expected: 'group-object' },
         {
           label: 'Evaluates Flush, Three of a Kind & One Pair accurately',
           type: 'stdout_exact',

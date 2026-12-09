@@ -499,6 +499,17 @@ export function PracticePage({
                       >
                         {question.difficulty}
                       </span>
+                      {question.topic === 'Mini-Tools' && (
+                        <span
+                          className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          Open-Ended Project
+                        </span>
+                      )}
                     </div>
                     <h2 className="mt-3 text-xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                       {question.order}. {question.title}
@@ -512,6 +523,11 @@ export function PracticePage({
                     <p className="text-[14px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
                       <InlineText text={question.description} />
                     </p>
+                    {question.topic === 'Mini-Tools' && (
+                      <p className="pt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                        <strong>Build it your way:</strong> We only check your final output and behavior — any clean solution passes. Open the <strong>Answer</strong> tab afterwards if you want to compare with our standard reference solution.
+                      </p>
+                    )}
                   </div>
 
                   <div className="rounded-2xl p-4" style={{ backgroundColor: 'var(--bg-subtle)' }}>
@@ -737,12 +753,16 @@ export function PracticePage({
                           color: 'var(--warning)',
                         }}
                       >
-                        <span>Answer unlocked — try typing it yourself in Blank Challenge mode next.</span>
+                        <span>
+                          {question.topic === 'Mini-Tools'
+                            ? 'Standard Reference Solution — there are many valid ways to build this project; use this to compare approaches.'
+                            : 'Answer unlocked — try typing it yourself in Blank Challenge mode next.'}
+                        </span>
                       </div>
 
                       <div>
                         <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                          Working Answer
+                          {question.topic === 'Mini-Tools' ? 'Standard Reference Solution' : 'Working Answer'}
                         </h4>
                         <pre
                           className="overflow-x-auto rounded-xl border p-4 font-mono text-xs leading-relaxed"

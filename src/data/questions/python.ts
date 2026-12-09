@@ -2018,7 +2018,7 @@ except ValueError as err:
     title: 'Build a Restaurant Bill & Tip Splitter',
     difficulty: 'Beginner',
     description:
-      'Build a quick dining bill splitter: store `bill = 120`, `tip_percent = 15`, and `people = 4`. Compute each person\'s share in `per_person` using `round((bill * (1 + tip_percent / 100)) / people, 2)` and print `Each pays: $34.5`.',
+      'Build a quick dining bill splitter for a `$120` bill, `15%` tip, split among `4` people. Calculate each person\'s share (rounded to 2 decimals) and print `Each pays: $34.5` — structure your code any way you like.',
     shortExplanation:
       'Everyday calculator tools combine simple variables, arithmetic with parentheses for order of operations, `round()` for money, and an f-string for clean output.',
     visual: {
@@ -2035,9 +2035,8 @@ except ValueError as err:
         result: 'Each pays: $34.5',
       },
     },
-    challengeStarter: `# Store bill = 120, tip_percent = 15, people = 4
-# Calculate per_person rounded to 2 decimal places
-# Print: Each pays: $34.5
+    challengeStarter: `# Build a tip & bill splitter for $120 bill + 15% tip split across 4 people (your own way!)
+# Output: Each pays: $34.5
 `,
     guided: {
       kind: 'fill-blank',
@@ -2067,9 +2066,6 @@ print(f"Each pays: \${per_person}")`,
       'A $120 bill plus a 15% tip equals $138.00; split 4 ways it comes to $34.5 per person.',
     relatedCheatsheetIds: ['py-cs-vars'],
     validation: {
-      pythonAssertions: [
-        { label: '`per_person` equals 34.5', code: 'per_person == 34.5' },
-      ],
       expectedStdoutExact: 'Each pays: $34.5',
     },
   },
@@ -2081,7 +2077,7 @@ print(f"Each pays: \${per_person}")`,
     title: 'Build a Password Strength Checker',
     difficulty: 'Easy',
     description:
-      'Write a tool function `check_password(pw)` that returns `"Strong"` if `pw` has at least **8 characters** AND contains at least **one digit** (`0`–`9`), otherwise returns `"Weak"`. Print `check_password("camel2026")`.',
+      'Build a `check_password(pw)` tool that returns `"Strong"` if `pw` has at least **8 characters** and contains at least **one digit** (`0`–`9`), otherwise returns `"Weak"`. Implement the check however you prefer (loop, `any()`, regex, etc.) and print `check_password("camel2026")`.',
     shortExplanation:
       'Small validation tools combine `len()` with character checks like `c.isdigit()`. `any(c.isdigit() for c in pw)` checks whether at least one character in the string is a number.',
     visual: {
@@ -2353,7 +2349,7 @@ print(word_stats("Code clean write clean code"))`,
     title: 'Build a Personal Budget Tracker Class',
     difficulty: 'Interview',
     description:
-      'Create a `BudgetTracker` class with `__init__(self, limit)` storing `self.limit = limit` and `self.expenses = []`, `add(self, name, amount)` appending `(name, amount)`, `total(self)` returning the sum of all expense amounts, and `remaining(self)` returning `self.limit - self.total()`. Create `tracker = BudgetTracker(100)`, add `("Lunch", 18)` and `("Movie", 15)`, and print `tracker.remaining()`.',
+      'Build a `BudgetTracker` class that takes a spending `limit` in `__init__(self, limit)` and supports `add(self, name, amount)`, `total(self)` (sum of expenses added), and `remaining(self)` (`limit - total`). Store expenses internally however you like! Create `tracker = BudgetTracker(100)`, add `("Lunch", 18)` and `("Movie", 15)`, and print `tracker.remaining()`.',
     shortExplanation:
       'Classes bundle data (`limit`, `expenses`) and the actions that work on that data (`add`, `total`, `remaining`) into one clean, reusable tool object.',
     visual: {
@@ -2369,11 +2365,8 @@ print(word_stats("Code clean write clean code"))`,
         ],
       },
     },
-    challengeStarter: `# Define class BudgetTracker:
-#   __init__(self, limit) -> self.limit = limit, self.expenses = []
-#   add(self, name, amount) -> append (name, amount)
-#   total(self) -> sum of all amounts
-#   remaining(self) -> self.limit - self.total()
+    challengeStarter: `# Build class BudgetTracker(limit) with methods: add(name, amount), total(), remaining()
+# Store expenses internally any way you like!
 # Create tracker = BudgetTracker(100), add "Lunch" (18) and "Movie" (15), print tracker.remaining()
 `,
     guided: {
