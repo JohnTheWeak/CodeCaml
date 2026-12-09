@@ -2010,4 +2010,428 @@ except ValueError as err:
       expectedStdoutExact: 'Invalid port',
     },
   },
+  {
+    id: 'py-34',
+    track: 'python',
+    order: 34,
+    topic: 'Mini-Tools',
+    title: 'Build a Restaurant Bill & Tip Splitter',
+    difficulty: 'Beginner',
+    description:
+      'Build a quick dining bill splitter: store `bill = 120`, `tip_percent = 15`, and `people = 4`. Compute each person\'s share in `per_person` using `round((bill * (1 + tip_percent / 100)) / people, 2)` and print `Each pays: $34.5`.',
+    shortExplanation:
+      'Everyday calculator tools combine simple variables, arithmetic with parentheses for order of operations, `round()` for money, and an f-string for clean output.',
+    visual: {
+      type: 'variable-boxes',
+      title: 'Live Bill Splitter Variables',
+      caption: 'Edit the inputs to see how the bill, tip, and split compute each person\'s share.',
+      data: {
+        boxes: [
+          { name: 'bill', value: '120', type: 'int' },
+          { name: 'tip_percent', value: '15', type: 'int' },
+          { name: 'people', value: '4', type: 'int' },
+        ],
+        template: 'round((bill * (1 + tip_percent / 100)) / people, 2)',
+        result: 'Each pays: $34.5',
+      },
+    },
+    challengeStarter: `# Store bill = 120, tip_percent = 15, people = 4
+# Calculate per_person rounded to 2 decimal places
+# Print: Each pays: $34.5
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Fill in the formula for `per_person` and print it with an f-string.',
+      starterCode: `bill = 120
+tip_percent = 15
+people = 4
+
+total = bill * (1 + ___ / 100)
+per_person = round(total / ___, 2)
+print(f"Each pays: \${___}")
+`,
+    },
+    hints: [
+      'Add the tip first: `total = bill * (1 + tip_percent / 100)`.',
+      'Divide by `people` and wrap in `round(..., 2)`.',
+      'Print with `print(f"Each pays: ${per_person}")`.',
+    ],
+    answer: `bill = 120
+tip_percent = 15
+people = 4
+
+total = bill * (1 + tip_percent / 100)
+per_person = round(total / people, 2)
+print(f"Each pays: \${per_person}")`,
+    answerExplanation:
+      'A $120 bill plus a 15% tip equals $138.00; split 4 ways it comes to $34.5 per person.',
+    relatedCheatsheetIds: ['py-cs-vars'],
+    validation: {
+      pythonAssertions: [
+        { label: '`per_person` equals 34.5', code: 'per_person == 34.5' },
+      ],
+      expectedStdoutExact: 'Each pays: $34.5',
+    },
+  },
+  {
+    id: 'py-35',
+    track: 'python',
+    order: 35,
+    topic: 'Mini-Tools',
+    title: 'Build a Password Strength Checker',
+    difficulty: 'Easy',
+    description:
+      'Write a tool function `check_password(pw)` that returns `"Strong"` if `pw` has at least **8 characters** AND contains at least **one digit** (`0`–`9`), otherwise returns `"Weak"`. Print `check_password("camel2026")`.',
+    shortExplanation:
+      'Small validation tools combine `len()` with character checks like `c.isdigit()`. `any(c.isdigit() for c in pw)` checks whether at least one character in the string is a number.',
+    visual: {
+      type: 'flow-branch',
+      title: 'Password Rule Gate',
+      caption: 'Must be at least 8 characters long AND contain a digit to pass as Strong.',
+      data: {
+        variable: 'length',
+        min: 4,
+        max: 14,
+        initial: 9,
+        threshold: 8,
+        trueBranch: 'has digit? → "Strong"',
+        falseBranch: '"Weak" (too short)',
+      },
+    },
+    challengeStarter: `# Define check_password(pw): return "Strong" if len(pw) >= 8 and it has a digit, else "Weak"
+# Print check_password("camel2026")
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Check `len(pw) >= 8` and whether any character satisfies `.isdigit()`.',
+      starterCode: `def check_password(pw):
+    has_digit = any(ch.___() for ch in pw)
+    if len(pw) >= ___ and has_digit:
+        return "Strong"
+    return "___"
+
+print(check_password("camel2026"))
+`,
+    },
+    hints: [
+      'Check if a character is a number with `ch.isdigit()`.',
+      'Require both `len(pw) >= 8` and `has_digit`.',
+      'Return `"Strong"` when both pass, otherwise `"Weak"`.',
+    ],
+    answer: `def check_password(pw):
+    has_digit = any(ch.isdigit() for ch in pw)
+    if len(pw) >= 8 and has_digit:
+        return "Strong"
+    return "Weak"
+
+print(check_password("camel2026"))`,
+    answerExplanation:
+      '`"camel2026"` has 9 characters and includes digits, so `check_password` returns `"Strong"`, while `"short1"` or `"password"` return `"Weak"`.',
+    relatedCheatsheetIds: ['py-cs-if', 'py-cs-func'],
+    validation: {
+      pythonAssertions: [
+        { label: 'check_password("camel2026") == "Strong"', code: 'check_password("camel2026") == "Strong"' },
+        { label: 'check_password("short1") == "Weak"', code: 'check_password("short1") == "Weak"' },
+        { label: 'check_password("onlyletters") == "Weak"', code: 'check_password("onlyletters") == "Weak"' },
+      ],
+      expectedStdoutExact: 'Strong',
+    },
+  },
+  {
+    id: 'py-36',
+    track: 'python',
+    order: 36,
+    topic: 'Mini-Tools',
+    title: 'Build a Temperature Converter (C ↔ F)',
+    difficulty: 'Easy',
+    description:
+      'Write a converter function `convert_temp(value, unit)`: if `unit == "C"`, convert Celsius to Fahrenheit (`round(value * 9 / 5 + 32, 1)`); if `unit == "F"`, convert Fahrenheit to Celsius (`round((value - 32) * 5 / 9, 1)`). Print `convert_temp(25, "C")`.',
+    shortExplanation:
+      'Converter tools take a value plus a unit flag, pick the matching formula with `if / elif`, and return a cleanly rounded number.',
+    visual: {
+      type: 'function-machine',
+      title: 'Unit Converter Function',
+      caption: 'Takes an input number + unit and returns the converted temperature.',
+      data: {
+        fnName: 'convert_temp',
+        defaultPrice: 25,
+        defaultPercent: 32,
+      },
+    },
+    challengeStarter: `# Define convert_temp(value, unit):
+#   "C" -> round(value * 9 / 5 + 32, 1)
+#   "F" -> round((value - 32) * 5 / 9, 1)
+# Print convert_temp(25, "C")
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Fill in the `"C"` and `"F"` conversion formulas.',
+      starterCode: `def convert_temp(value, unit):
+    if unit == "C":
+        return round(value * 9 / 5 + ___, 1)
+    elif unit == "___":
+        return round((value - 32) * 5 / 9, 1)
+
+print(convert_temp(25, "C"))
+`,
+    },
+    hints: [
+      'Celsius to Fahrenheit: `round(value * 9 / 5 + 32, 1)`.',
+      'Fahrenheit to Celsius: `round((value - 32) * 5 / 9, 1)`.',
+      'Call `print(convert_temp(25, "C"))` → `77.0`.',
+    ],
+    answer: `def convert_temp(value, unit):
+    if unit == "C":
+        return round(value * 9 / 5 + 32, 1)
+    elif unit == "F":
+        return round((value - 32) * 5 / 9, 1)
+
+print(convert_temp(25, "C"))`,
+    answerExplanation:
+      '25°C converts cleanly to `77.0`°F, and 77°F converts right back to `25.0`°C.',
+    relatedCheatsheetIds: ['py-cs-vars', 'py-cs-func'],
+    validation: {
+      pythonAssertions: [
+        { label: 'convert_temp(25, "C") == 77.0', code: 'convert_temp(25, "C") == 77.0' },
+        { label: 'convert_temp(77, "F") == 25.0', code: 'convert_temp(77, "F") == 25.0' },
+        { label: 'convert_temp(0, "C") == 32.0', code: 'convert_temp(0, "C") == 32.0' },
+      ],
+      expectedStdoutExact: '77.0',
+    },
+  },
+  {
+    id: 'py-37',
+    track: 'python',
+    order: 37,
+    topic: 'Mini-Tools',
+    title: 'Build a Shopping Cart Calculator',
+    difficulty: 'Core',
+    description:
+      'Given `cart = [{"item": "Coffee", "price": 5, "qty": 2}, {"item": "Book", "price": 20, "qty": 1}, {"item": "Pen", "price": 3, "qty": 3}]`, write `cart_total(cart, discount=0)` that totals `price * qty` across all items, applies `discount` percent off, and returns the result rounded to 2 decimal places. Print `cart_total(cart, 10)`.',
+    shortExplanation:
+      'Lists of dictionaries are how real shopping carts, invoices, and JSON APIs represent items. Looping over each dict lets you total `item["price"] * item["qty"]` cleanly.',
+    visual: {
+      type: 'dict-lookup',
+      title: 'Inspecting Cart Item Dictionaries',
+      caption: 'Click each item to see how `price * qty` adds up before the discount.',
+      data: {
+        name: 'cart',
+        entries: [
+          { key: '"Coffee"', value: '$5 × 2 = $10' },
+          { key: '"Book"', value: '$20 × 1 = $20' },
+          { key: '"Pen"', value: '$3 × 3 = $9' },
+        ],
+      },
+    },
+    challengeStarter: `cart = [
+    {"item": "Coffee", "price": 5, "qty": 2},
+    {"item": "Book", "price": 20, "qty": 1},
+    {"item": "Pen", "price": 3, "qty": 3},
+]
+
+# Define cart_total(cart, discount=0) -> rounded to 2 decimals
+# Print cart_total(cart, 10)
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Sum `entry["price"] * entry["qty"]` and apply the percentage discount.',
+      starterCode: `cart = [
+    {"item": "Coffee", "price": 5, "qty": 2},
+    {"item": "Book", "price": 20, "qty": 1},
+    {"item": "Pen", "price": 3, "qty": 3},
+]
+
+def cart_total(cart, discount=0):
+    subtotal = sum(entry["___"] * entry["___"] for entry in cart)
+    final = subtotal * (1 - ___ / 100)
+    return round(final, 2)
+
+print(cart_total(cart, 10))
+`,
+    },
+    hints: [
+      'Multiply each item\'s `entry["price"] * entry["qty"]` and add them up.',
+      'Apply a percentage discount with `subtotal * (1 - discount / 100)`.',
+      'Subtotal is `39`; 10% off gives `35.1`.',
+    ],
+    answer: `cart = [
+    {"item": "Coffee", "price": 5, "qty": 2},
+    {"item": "Book", "price": 20, "qty": 1},
+    {"item": "Pen", "price": 3, "qty": 3},
+]
+
+def cart_total(cart, discount=0):
+    subtotal = sum(entry["price"] * entry["qty"] for entry in cart)
+    final = subtotal * (1 - discount / 100)
+    return round(final, 2)
+
+print(cart_total(cart, 10))`,
+    answerExplanation:
+      'Subtotal is `10 + 20 + 9 = 39`, and subtracting 10% returns `35.1`. Calling `cart_total(cart)` with no discount defaults to `39.0`.',
+    relatedCheatsheetIds: ['py-cs-dict', 'py-cs-func'],
+    validation: {
+      pythonAssertions: [
+        { label: 'cart_total(cart, 10) == 35.1', code: 'cart_total(cart, 10) == 35.1' },
+        { label: 'cart_total(cart) == 39', code: 'cart_total(cart) == 39' },
+        { label: 'Handles empty cart [] == 0', code: 'cart_total([]) == 0' },
+      ],
+      expectedStdoutExact: '35.1',
+    },
+  },
+  {
+    id: 'py-38',
+    track: 'python',
+    order: 38,
+    topic: 'Mini-Tools',
+    title: 'Build a Word Frequency Analyzer',
+    difficulty: 'Core',
+    description:
+      'Write a text-analysis tool `word_stats(text)` that lowercases `text`, splits it into words, and returns a dictionary counting how many times each word appears. Print `word_stats("Code clean write clean code")`.',
+    shortExplanation:
+      'Normalizing case with `.lower()`, splitting with `.split()`, and tallying with `counts[w] = counts.get(w, 0) + 1` is the foundation of search engines, writing tools, and chat analytics.',
+    visual: {
+      type: 'dict-lookup',
+      title: 'Word Count Dictionary',
+      caption: 'Lowercasing first ensures `"Code"` and `"code"` count as the same word.',
+      data: {
+        name: 'counts',
+        entries: [
+          { key: '"code"', value: '2' },
+          { key: '"clean"', value: '2' },
+          { key: '"write"', value: '1' },
+        ],
+      },
+    },
+    challengeStarter: `# Define word_stats(text): lowercase, split into words, return dict of word counts
+# Print word_stats("Code clean write clean code")
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Lowercase, split into words, and tally with `.get(word, 0) + 1`.',
+      starterCode: `def word_stats(text):
+    counts = {}
+    for word in text.___().___():
+        counts[word] = counts.___(word, 0) + 1
+    return counts
+
+print(word_stats("Code clean write clean code"))
+`,
+    },
+    hints: [
+      'Normalize and split in one step: `text.lower().split()`.',
+      'Increment each word count using `counts[word] = counts.get(word, 0) + 1`.',
+      'Return `counts` and print `word_stats("Code clean write clean code")`.',
+    ],
+    answer: `def word_stats(text):
+    counts = {}
+    for word in text.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+print(word_stats("Code clean write clean code"))`,
+    answerExplanation:
+      'Lowercasing merges `"Code"` and `"code"`, producing `{"code": 2, "clean": 2, "write": 1}` cleanly in a single pass.',
+    relatedCheatsheetIds: ['py-cs-strings', 'py-cs-dict'],
+    validation: {
+      pythonAssertions: [
+        {
+          label: 'Counts "Code clean write clean code" accurately',
+          code: 'word_stats("Code clean write clean code") == {"code": 2, "clean": 2, "write": 1}',
+        },
+        {
+          label: 'Handles empty text "" == {}',
+          code: 'word_stats("") == {}',
+        },
+      ],
+    },
+  },
+  {
+    id: 'py-39',
+    track: 'python',
+    order: 39,
+    topic: 'Mini-Tools',
+    title: 'Build a Personal Budget Tracker Class',
+    difficulty: 'Interview',
+    description:
+      'Create a `BudgetTracker` class with `__init__(self, limit)` storing `self.limit = limit` and `self.expenses = []`, `add(self, name, amount)` appending `(name, amount)`, `total(self)` returning the sum of all expense amounts, and `remaining(self)` returning `self.limit - self.total()`. Create `tracker = BudgetTracker(100)`, add `("Lunch", 18)` and `("Movie", 15)`, and print `tracker.remaining()`.',
+    shortExplanation:
+      'Classes bundle data (`limit`, `expenses`) and the actions that work on that data (`add`, `total`, `remaining`) into one clean, reusable tool object.',
+    visual: {
+      type: 'dict-lookup',
+      title: 'Inside a BudgetTracker Object',
+      caption: 'Methods read `self.limit` and `self.expenses` to compute totals dynamically.',
+      data: {
+        name: 'tracker',
+        entries: [
+          { key: 'self.limit', value: '100' },
+          { key: 'self.expenses', value: '[("Lunch", 18), ("Movie", 15)]' },
+          { key: 'remaining()', value: '67' },
+        ],
+      },
+    },
+    challengeStarter: `# Define class BudgetTracker:
+#   __init__(self, limit) -> self.limit = limit, self.expenses = []
+#   add(self, name, amount) -> append (name, amount)
+#   total(self) -> sum of all amounts
+#   remaining(self) -> self.limit - self.total()
+# Create tracker = BudgetTracker(100), add "Lunch" (18) and "Movie" (15), print tracker.remaining()
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Complete the `__init__`, `add`, `total`, and `remaining` methods.',
+      starterCode: `class BudgetTracker:
+    def __init__(self, limit):
+        self.limit = limit
+        self.expenses = []
+
+    def add(self, name, amount):
+        self.expenses.___((name, amount))
+
+    def total(self):
+        return sum(amount for _, amount in self.___)
+
+    def remaining(self):
+        return self.limit - self.___()
+
+tracker = BudgetTracker(100)
+tracker.add("Lunch", 18)
+tracker.add("Movie", 15)
+print(tracker.remaining())
+`,
+    },
+    hints: [
+      'Append a tuple in `add`: `self.expenses.append((name, amount))`.',
+      'Sum all amounts in `total`: `sum(amount for _, amount in self.expenses)`.',
+      'Compute `remaining` by calling `self.total()`: `return self.limit - self.total()`.',
+    ],
+    answer: `class BudgetTracker:
+    def __init__(self, limit):
+        self.limit = limit
+        self.expenses = []
+
+    def add(self, name, amount):
+        self.expenses.append((name, amount))
+
+    def total(self):
+        return sum(amount for _, amount in self.expenses)
+
+    def remaining(self):
+        return self.limit - self.total()
+
+tracker = BudgetTracker(100)
+tracker.add("Lunch", 18)
+tracker.add("Movie", 15)
+print(tracker.remaining())`,
+    answerExplanation:
+      'Spending 18 on Lunch and 15 on Movie totals 33, leaving `67` remaining out of the `100` budget.',
+    relatedCheatsheetIds: ['py-cs-oop'],
+    validation: {
+      pythonAssertions: [
+        { label: '`tracker` is a BudgetTracker', code: 'isinstance(tracker, BudgetTracker)' },
+        { label: '`tracker.total()` equals 33', code: 'tracker.total() == 33' },
+        { label: '`tracker.remaining()` equals 67', code: 'tracker.remaining() == 67' },
+      ],
+      expectedStdoutExact: '67',
+    },
+  },
 ];

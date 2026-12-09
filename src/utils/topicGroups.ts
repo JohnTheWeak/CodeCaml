@@ -13,6 +13,7 @@ export const TRACK_TOPIC_GROUPS: Record<TrackId, TopicGroupDef[]> = {
     { id: 'functions-errors', label: 'Functions & Error Handling' },
     { id: 'files-stdlib', label: 'Files & Standard Library' },
     { id: 'oop', label: 'OOP (Classes & Inheritance)' },
+    { id: 'mini-tools', label: 'Mini-Tools (Everyday Projects)' },
   ],
   linux: [
     { id: 'text-processing', label: 'Text Processing' },
@@ -45,6 +46,7 @@ export function getQuestionTopicGroup(q: Question): string {
   const t = q.topic.toLowerCase();
 
   if (q.track === 'python') {
+    if (t.includes('mini-tool')) return 'mini-tools';
     if (t.startsWith('oop')) return 'oop';
     if (t.includes('file') || t.includes('standard library') || t.includes('json')) return 'files-stdlib';
     if (t.includes('function') || t.includes('error')) return 'functions-errors';
