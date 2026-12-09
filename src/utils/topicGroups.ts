@@ -36,6 +36,7 @@ export const TRACK_TOPIC_GROUPS: Record<TrackId, TopicGroupDef[]> = {
     { id: 'control-loops', label: 'Control Flow & Loops' },
     { id: 'objects-json', label: 'Custom Objects & JSON' },
     { id: 'modules', label: 'Modules (Public & Private)' },
+    { id: 'mini-tools', label: 'Mini-Tools (Everyday Projects)' },
   ],
 };
 
@@ -92,6 +93,7 @@ export function getQuestionTopicGroup(q: Question): string {
   }
 
   // powershell
+  if (t.includes('mini-tool')) return 'mini-tools';
   if (t.includes('module')) return 'modules';
   if (t.includes('custom object') || t.includes('json')) return 'objects-json';
   if (t.includes('control flow') || t.includes('loop') || t.includes('error')) return 'control-loops';

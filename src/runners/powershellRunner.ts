@@ -1,6 +1,7 @@
 import type { Question, RunResult, TestCheckResult } from '../types';
 
 type PSObject = Record<string, string | number | boolean>;
+type PSValue = string | number | PSObject | (string | number | PSObject)[];
 
 const PROCESSES: PSObject[] = [
   { Name: 'chrome', Id: 4120, CPU: 84.2, MemoryMB: 920 },
@@ -51,14 +52,14 @@ function stripQuotes(s: string): string {
   return t;
 }
 
-function interpolate(text: string, vars: Record<string, string | number | PSObject>): string {
+function interpolate(text: string, vars: Record<string, PSValue>): string {
   let out = text;
   // Support $($_.Exception.Message) / $($PSItem.Exception.Message)
   out = out.replace(
     /\$\(\$(?:_|PSItem)\.Exception\.Message\)/gi,
     () => {
       const errObj = vars._ ?? vars.psitem;
-      if (errObj && typeof errObj === 'object' && 'Message' in errObj) {
+      if (errObj && typeof errObj === 'object' && !Array.isArray(errObj) && 'Message' in errObj) {
         return String(errObj.Message);
       }
       return '';
@@ -67,30 +68,167 @@ function interpolate(text: string, vars: Record<string, string | number | PSObje
   // Support $($var.Prop)
   out = out.replace(/\$\(\$([A-Za-z_]\w*)\.([A-Za-z_]\w*)\)/g, (_, vName: string, prop: string) => {
     const val = vars[vName.toLowerCase()];
+    if (Array.isArray(val)) {
+      if (prop.toLowerCase() === 'count' || prop.toLowerCase() === 'length') return String(val.length);
+      return '';
+    }
     if (val && typeof val === 'object') {
       const key = Object.keys(val).find((k) => k.toLowerCase() === prop.toLowerCase());
       return key ? String(val[key]) : '';
     }
+    if (typeof val === 'string' && prop.toLowerCase() === 'length') return String(val.length);
     return '';
   });
   // Support $var
   out = out.replace(/\$([A-Za-z_]\w*)/g, (_, vName: string) => {
     const val = vars[vName.toLowerCase()];
     if (val === undefined) return '';
+    if (Array.isArray(val)) return val.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(' ');
     return typeof val === 'object' ? JSON.stringify(val) : String(val);
   });
   return out;
 }
 
-function evalScalar(expr: string, vars: Record<string, string | number | PSObject>): string | number {
+function splitTopLevelOp(expr: string, ops: string[]): { left: string; op: string; right: string } | null {
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+  // Scan right-to-left for left-associative binary operators (+, -, *, /, %)
+  for (let i = expr.length - 1; i >= 0; i--) {
+    const ch = expr[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === ')' || ch === ']' || ch === '}') {
+      depth++;
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') {
+      depth--;
+      continue;
+    }
+    if (depth !== 0) continue;
+
+    if (ops.includes(ch)) {
+      const before = expr.slice(0, i).trim();
+      const after = expr.slice(i + 1).trim();
+      if (!before || !after) continue;
+      // Avoid splitting PowerShell dash flags/operators like `-gt`, `-eq`, `-Name` or hyphenated cmdlets
+      if (ch === '-' && /^[A-Za-z]/.test(expr.slice(i + 1))) continue;
+      if (ch === '-' && /[+\-*/%(]$/.test(before)) continue;
+      return { left: before, op: ch, right: after };
+    }
+  }
+  return null;
+}
+
+function splitTopLevelCommas(text: string): string[] {
+  const parts: string[] = [];
+  let cur = '';
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') depth++;
+    else if (ch === ')' || ch === ']' || ch === '}') depth--;
+    else if ((ch === ',' || ch === '\n') && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+function hasOuterParens(s: string): boolean {
+  if (!s.startsWith('(') || !s.endsWith(')')) return false;
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0 && i < s.length - 1) return false;
+    }
+  }
+  return depth === 0;
+}
+
+function evalScalar(expr: string, vars: Record<string, PSValue>): string | number {
   const t = expr.trim();
+  if (!t) return '';
+
+  if (hasOuterParens(t)) {
+    return evalScalar(t.slice(1, -1), vars);
+  }
+
+  // [math]::Round(expr, digits)
+  const roundMatch = t.match(/^\[math\]::Round\(([\s\S]+)\)$/i);
+  if (roundMatch) {
+    const args = splitTopLevelCommas(roundMatch[1]);
+    const val = Number(evalScalar(args[0] ?? '0', vars));
+    const digits = args[1] !== undefined ? Number(evalScalar(args[1], vars)) : 0;
+    return Number(val.toFixed(Math.max(0, digits)));
+  }
+
+  // Binary + / - (lowest precedence)
+  const addSub = splitTopLevelOp(t, ['+', '-']);
+  if (addSub) {
+    const l = evalScalar(addSub.left, vars);
+    const r = evalScalar(addSub.right, vars);
+    if (addSub.op === '+') {
+      if (typeof l === 'string' || typeof r === 'string') return String(l) + String(r);
+      return Number(l) + Number(r);
+    }
+    return Number(l) - Number(r);
+  }
+
+  // Binary * / % (higher precedence — supports PowerShell string repeat: "*" * 5)
+  const mulDiv = splitTopLevelOp(t, ['*', '/', '%']);
+  if (mulDiv) {
+    const l = evalScalar(mulDiv.left, vars);
+    const r = evalScalar(mulDiv.right, vars);
+    if (mulDiv.op === '*') {
+      if (typeof l === 'string') return l.repeat(Math.max(0, Math.floor(Number(r))));
+      return Number(l) * Number(r);
+    }
+    if (mulDiv.op === '/') return Number(l) / Number(r);
+    return Number(l) % Number(r);
+  }
+
   if (/^\$(?:_|PSItem)\.Exception\.Message$/i.test(t)) {
     const errObj = vars._ ?? vars.psitem;
-    if (errObj && typeof errObj === 'object' && 'Message' in errObj) {
+    if (errObj && typeof errObj === 'object' && !Array.isArray(errObj) && 'Message' in errObj) {
       return String(errObj.Message);
     }
     return '';
   }
+
   const methodMatch = t.match(/^\$([A-Za-z_]\w*)\.(ToUpper|ToLower|Trim)\(\)$/i);
   if (methodMatch) {
     const val = String(vars[methodMatch[1].toLowerCase()] ?? '');
@@ -99,6 +237,30 @@ function evalScalar(expr: string, vars: Record<string, string | number | PSObjec
     if (m === 'tolower') return val.toLowerCase();
     if (m === 'trim') return val.trim();
   }
+
+  // Property access: $var.Count, $var.Length, $obj.Prop
+  const propMatch = t.match(/^\$([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/);
+  if (propMatch) {
+    const val = vars[propMatch[1].toLowerCase()];
+    const prop = propMatch[2].toLowerCase();
+    if (Array.isArray(val)) {
+      if (prop === 'count' || prop === 'length') return val.length;
+      if (val.length === 1 && typeof val[0] === 'object') {
+        const pv = getPropCI(val[0], prop);
+        if (typeof pv === 'string' || typeof pv === 'number') return pv;
+      }
+      return 0;
+    }
+    if (val && typeof val === 'object') {
+      const pv = getPropCI(val, prop);
+      if (typeof pv === 'string' || typeof pv === 'number') return pv;
+      if (prop === 'count') return 1;
+    }
+    if (typeof val === 'string' && (prop === 'length' || prop === 'count')) return val.length;
+    if (val === undefined && (prop === 'count' || prop === 'length')) return 0;
+    return '';
+  }
+
   if (t.startsWith('"') && t.endsWith('"')) {
     return interpolate(t.slice(1, -1), vars);
   }
@@ -113,6 +275,47 @@ function evalScalar(expr: string, vars: Record<string, string | number | PSObjec
     if (typeof val === 'string' || typeof val === 'number') return val;
   }
   return t;
+}
+
+function evalRangeOrArray(
+  expr: string,
+  vars: Record<string, PSValue>
+): (string | number | PSObject)[] | null {
+  const t = expr.trim();
+  // Range: 1..4, 5..1, 1..$rows
+  const rangeMatch = t.match(/^([^.]+)\.\.([^.]+)$/);
+  if (rangeMatch) {
+    const start = Number(evalScalar(rangeMatch[1], vars));
+    const end = Number(evalScalar(rangeMatch[2], vars));
+    if (!Number.isNaN(start) && !Number.isNaN(end)) {
+      const out: number[] = [];
+      const step = start <= end ? 1 : -1;
+      for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
+        out.push(n);
+        if (out.length > 500) break;
+      }
+      return out;
+    }
+  }
+  // Array literal: @(...)
+  if (/^@\([\s\S]*\)$/.test(t)) {
+    const inner = t.slice(2, -1).trim();
+    if (!inner) return [];
+    return splitTopLevelCommas(inner).map((item) => {
+      if (/^\[PSCustomObject\]/i.test(item)) {
+        return parsePSCustomObject(item, vars) ?? {};
+      }
+      return evalScalar(item, vars);
+    });
+  }
+  // Bare array variable
+  if (/^\$[A-Za-z_]\w*$/.test(t)) {
+    const v = vars[t.slice(1).toLowerCase()];
+    if (Array.isArray(v)) return v;
+    if (v !== undefined) return [v];
+    return [];
+  }
+  return null;
 }
 
 function getPropCI(obj: PSObject, prop: string): string | number | boolean | undefined {
@@ -189,7 +392,7 @@ function formatObjectsTable(items: PSObject[]): string {
 
 function parsePSCustomObject(
   expr: string,
-  vars: Record<string, string | number | PSObject>
+  vars: Record<string, PSValue>
 ): PSObject | null {
   const m = expr.match(/\[PSCustomObject\]\s*@\{([\s\S]*)\}/i);
   if (!m) return null;
@@ -212,7 +415,7 @@ function parsePSCustomObject(
 
 function extractErrorAction(
   argStr: string,
-  vars: Record<string, string | number | PSObject>
+  vars: Record<string, PSValue>
 ): { cleanArgs: string; action: 'continue' | 'stop' | 'silentlycontinue' } {
   const m = argStr.match(/(?:^|\s)-(?:ErrorAction|EA)\s+(['"]?)(Stop|SilentlyContinue|Continue|Ignore)\1(?=\s|$)/i);
   if (m) {
@@ -228,24 +431,33 @@ function extractErrorAction(
 
 function runPipeline(
   pipeline: string,
-  vars: Record<string, string | number | PSObject>
-): { objects: PSObject[]; text: string; error?: string; terminating?: boolean } {
+  vars: Record<string, PSValue>
+): { objects: PSObject[]; scalars?: (string | number)[]; text: string; error?: string; terminating?: boolean } {
   const stages = pipeline.split('|').map((s) => s.trim()).filter(Boolean);
   let objects: PSObject[] = [];
+  let scalars: (string | number)[] = [];
   let textLines: string[] = [];
 
   for (let i = 0; i < stages.length; i++) {
     const stage = stages[i];
 
-    // Check if stage is a bare $variable that holds a PSObject
+    // Check if stage is a bare $variable (PSObject, array of PSObjects, or scalar/array)
     if (/^\$[A-Za-z_]\w*$/.test(stage)) {
       const val = vars[stage.slice(1).toLowerCase()];
       if (val === undefined) {
         return { objects: [], text: '', error: `Variable ${stage} is not defined.`, terminating: true };
       }
-      if (typeof val === 'object') {
+      if (Array.isArray(val)) {
+        if (val.length > 0 && typeof val[0] === 'object') {
+          objects = val as PSObject[];
+        } else {
+          scalars = val as (string | number)[];
+          textLines = scalars.map(String);
+        }
+      } else if (typeof val === 'object') {
         objects = [val];
       } else {
+        scalars = [val];
         textLines.push(String(val));
       }
       continue;
@@ -324,12 +536,31 @@ function runPipeline(
       objects = objects.filter((o) => evalCondition(o, argStr));
     } else if (cmd === 'sort-object' || cmd === 'sort') {
       const descending = /-desc(ending)?\b/i.test(argStr);
+      const unique = /-unique\b/i.test(argStr);
       const propCleaned = argStr
         .replace(/-desc(ending)?\b/gi, '')
+        .replace(/-unique\b/gi, '')
         .replace(/-property\b/gi, '')
         .trim();
       const prop = stripQuotes(propCleaned.split(/\s+/)[0] || '');
-      if (prop) {
+      if (scalars.length > 0 && objects.length === 0) {
+        let arr = [...scalars].sort((a, b) => {
+          if (typeof a === 'number' && typeof b === 'number') return descending ? b - a : a - b;
+          const cmp = String(a).localeCompare(String(b));
+          return descending ? -cmp : cmp;
+        });
+        if (unique) {
+          const seen = new Set<string>();
+          arr = arr.filter((x) => {
+            const k = String(x).toLowerCase();
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+        }
+        scalars = arr;
+        textLines = arr.map(String);
+      } else if (prop) {
         objects = [...objects].sort((a, b) => {
           const av = getPropCI(a, prop);
           const bv = getPropCI(b, prop);
@@ -339,6 +570,15 @@ function runPipeline(
           const cmp = String(av ?? '').localeCompare(String(bv ?? ''));
           return descending ? -cmp : cmp;
         });
+        if (unique) {
+          const seen = new Set<string>();
+          objects = objects.filter((o) => {
+            const k = String(getPropCI(o, prop) ?? '').toLowerCase();
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+        }
       }
     } else if (cmd === 'select-object' || cmd === 'select') {
       const firstMatch = argStr.match(/-first\s+(\d+)/i);
@@ -381,9 +621,18 @@ function runPipeline(
     } else if (cmd === 'group-object' || cmd === 'group') {
       const prop = stripQuotes(argStr.replace(/-property\b/gi, '').trim().split(/\s+/)[0] || '');
       const counts = new Map<string, number>();
-      for (const o of objects) {
-        const key = String(getPropCI(o, prop) ?? 'Unknown');
-        counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (scalars.length > 0 && objects.length === 0) {
+        for (const s of scalars) {
+          const key = String(s);
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+        scalars = [];
+        textLines = [];
+      } else {
+        for (const o of objects) {
+          const key = String(getPropCI(o, prop) ?? 'Unknown');
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
       }
       objects = Array.from(counts.entries()).map(([Name, Count]) => ({ Count, Name }));
     } else if (cmd === 'get-member' || cmd === 'gm') {
@@ -507,12 +756,12 @@ function runPipeline(
         ? formatObjectsTable(objects)
         : '';
 
-  return { objects, text };
+  return { objects, scalars: scalars.length > 0 ? scalars : undefined, text };
 }
 
 function evalScalarCondition(
   condExpr: string,
-  vars: Record<string, string | number | PSObject>
+  vars: Record<string, PSValue>
 ): boolean {
   const cleaned = condExpr.trim();
   if (/\s+-and\s+/i.test(cleaned)) {
@@ -521,7 +770,7 @@ function evalScalarCondition(
   if (/\s+-or\s+/i.test(cleaned)) {
     return cleaned.split(/\s+-or\s+/i).some((p) => evalScalarCondition(p, vars));
   }
-  const cmp = cleaned.match(/^(.+?)\s+(-eq|-ne|-gt|-lt|-ge|-le)\s+(.+)$/i);
+  const cmp = cleaned.match(/^(.+?)\s+(-eq|-ne|-gt|-lt|-ge|-le|-match|-like)\s+(.+)$/i);
   if (!cmp) return false;
   const lhs = evalScalar(cmp[1], vars);
   const op = cmp[2].toLowerCase();
@@ -532,6 +781,8 @@ function evalScalarCondition(
   if (op === '-lt') return Number(lhs) < Number(rhs);
   if (op === '-ge') return Number(lhs) >= Number(rhs);
   if (op === '-le') return Number(lhs) <= Number(rhs);
+  if (op === '-match') return new RegExp(String(rhs), 'i').test(String(lhs));
+  if (op === '-like') return matchLike(String(lhs), String(rhs));
   return false;
 }
 
@@ -540,16 +791,28 @@ function splitTopLevelStatements(codeBlock: string): string[] {
   const statements: string[] = [];
   let buffer = '';
   let braceDepth = 0;
+  let parenDepth = 0;
 
   for (const line of rawLines) {
     const trimmed = line.trim();
-    if (!trimmed && braceDepth === 0) continue;
+    if (!trimmed && braceDepth === 0 && parenDepth === 0) continue;
     buffer += (buffer ? '\n' : '') + trimmed;
+    let quote: '"' | "'" | null = null;
     for (const ch of trimmed) {
+      if (quote) {
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        continue;
+      }
       if (ch === '{') braceDepth++;
-      if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+      else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+      else if (ch === '(') parenDepth++;
+      else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
     }
-    if (braceDepth === 0) {
+    if (braceDepth === 0 && parenDepth === 0) {
       // Attach trailing elseif / else / catch / finally blocks to previous if/try block
       if (/^(elseif|else|catch|finally)\b/i.test(buffer.trim()) && statements.length > 0) {
         statements[statements.length - 1] += ' ' + buffer;
@@ -680,7 +943,7 @@ export async function runPowerShellQuestion(
     };
   }
 
-  const vars: Record<string, string | number | PSObject> = {
+  const vars: Record<string, PSValue> = {
     psscriptroot: 'C:\\Modules\\ServerTools',
   };
   const funcs: Record<string, { name: string; params: string[]; body: string }> = {};
@@ -689,6 +952,38 @@ export async function runPowerShellQuestion(
   let lastObjects: PSObject[] = [];
   let errMsg = '';
   let errTerminating = false;
+
+  const tokenizeCallArgs = (rawArgs: string): string[] => {
+    const tokens: string[] = [];
+    let cur = '';
+    let depth = 0;
+    let quote: '"' | "'" | null = null;
+    for (let i = 0; i < rawArgs.length; i++) {
+      const ch = rawArgs[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+        cur += ch;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        cur += ch;
+        continue;
+      }
+      if (ch === '(' || ch === '{' || ch === '[') depth++;
+      else if (ch === ')' || ch === '}' || ch === ']') depth--;
+      if (/\s/.test(ch) && depth === 0) {
+        if (cur) {
+          tokens.push(cur);
+          cur = '';
+        }
+        continue;
+      }
+      cur += ch;
+    }
+    if (cur) tokens.push(cur);
+    return tokens;
+  };
 
   const invokeUserFunction = (
     fnKey: string,
@@ -700,15 +995,19 @@ export async function runPowerShellQuestion(
     if (!fn) return;
     const savedVars = { ...vars };
     if (rawArgs) {
-      const tokens = rawArgs.match(/(['"][^'"]+['"]|\S+)/g) ?? [];
+      const tokens = tokenizeCallArgs(rawArgs);
       let posIdx = 0;
       for (let ti = 0; ti < tokens.length; ti++) {
         if (tokens[ti].startsWith('-') && tokens[ti + 1] !== undefined) {
           const pName = tokens[ti].slice(1).toLowerCase();
-          vars[pName] = evalScalar(tokens[ti + 1], savedVars);
+          const argVal = tokens[ti + 1];
+          const arrVal = evalRangeOrArray(argVal, savedVars);
+          vars[pName] = arrVal !== null ? arrVal : evalScalar(argVal, savedVars);
           ti++;
         } else if (fn.params[posIdx]) {
-          vars[fn.params[posIdx]] = evalScalar(tokens[ti], savedVars);
+          const argVal = tokens[ti];
+          const arrVal = evalRangeOrArray(argVal, savedVars);
+          vars[fn.params[posIdx]] = arrVal !== null ? arrVal : evalScalar(argVal, savedVars);
           posIdx++;
         }
       }
@@ -844,23 +1143,60 @@ export async function runPowerShellQuestion(
         continue;
       }
 
-      // Foreach loop (supports nested if/else & pipelines!)
+      // Standard for ($i = 1; $i -le 4; $i++) { ... } loop
+      const forMatch = stmt.match(
+        /^for\s*\(\s*([^;]+);\s*([^;]+);\s*([^)]+)\)\s*\{([\s\S]*)\}$/i
+      );
+      if (forMatch) {
+        const [, initPart, condPart, stepPart, body] = forMatch;
+        const innerStmts = splitTopLevelStatements(body);
+        execBlock([initPart.trim()], insideTry, outputTarget);
+        let guard = 0;
+        while (evalScalarCondition(condPart.trim(), vars) && guard < 200) {
+          guard++;
+          execBlock(innerStmts, insideTry, outputTarget);
+          if (errMsg && (errTerminating || !insideTry)) break;
+          const stepTrim = stepPart.trim();
+          const incM = stepTrim.match(/^\$([A-Za-z_]\w*)\s*(\+\+|--)$/);
+          if (incM) {
+            const k = incM[1].toLowerCase();
+            vars[k] = Number(vars[k] ?? 0) + (incM[2] === '++' ? 1 : -1);
+          } else {
+            execBlock([stepTrim], insideTry, outputTarget);
+          }
+        }
+        continue;
+      }
+
+      // Foreach loop (supports ranges 1..4 / 5..1, arrays @(...), and $var arrays!)
       const foreachMatch = stmt.match(
-        /^foreach\s*\(\s*\$([A-Za-z_]\w*)\s+in\s+(?:@\(([^)]*)\)|\$([A-Za-z_]\w*))\s*\)\s*\{([\s\S]*)\}$/i
+        /^foreach\s*\(\s*\$([A-Za-z_]\w*)\s+in\s+([\s\S]+?)\)\s*\{([\s\S]*)\}$/i
       );
       if (foreachMatch) {
-        const [, iterVar, rawArray, arrVarName, body] = foreachMatch;
-        const rawItems = rawArray
-          ? rawArray.split(',').map((s) => evalScalar(s.trim(), vars))
-          : String(vars[(arrVarName ?? '').toLowerCase()] ?? '')
-              .split(',')
-              .map((s) => evalScalar(s.trim(), vars))
-              .filter((v) => String(v) !== '');
+        const [, iterVar, sourceExpr, body] = foreachMatch;
+        const rawItems = evalRangeOrArray(sourceExpr.trim(), vars) ?? [];
         const innerStmts = splitTopLevelStatements(body);
         for (const item of rawItems) {
           vars[iterVar.toLowerCase()] = item;
           execBlock(innerStmts, insideTry, outputTarget);
           if (errMsg && (errTerminating || !insideTry)) break;
+        }
+        continue;
+      }
+
+      // Compound assignment: $total += $x or $total -= $x
+      const compAssign = stmt.match(/^\$([A-Za-z_]\w*)\s*(\+=|-=)\s*([\s\S]+)$/);
+      if (compAssign) {
+        const [, vName, op, rhs] = compAssign;
+        const k = vName.toLowerCase();
+        const rhsVal = evalScalar(rhs, vars);
+        const prev = vars[k];
+        if (op === '+=') {
+          vars[k] = typeof prev === 'string' || typeof rhsVal === 'string'
+            ? String(prev ?? '') + String(rhsVal)
+            : Number(prev ?? 0) + Number(rhsVal);
+        } else {
+          vars[k] = Number(prev ?? 0) - Number(rhsVal);
         }
         continue;
       }
@@ -877,7 +1213,7 @@ export async function runPowerShellQuestion(
         continue;
       }
 
-      // Variable assignment (supports capturing output from user-defined functions!)
+      // Variable assignment (supports arrays, ranges, pipelines, PSCustomObject, & function calls!)
       const assignMatch = stmt.match(/^\$([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/);
       if (assignMatch) {
         const [, vName, rhs] = assignMatch;
@@ -894,14 +1230,26 @@ export async function runPowerShellQuestion(
             break;
           }
           vars[vName.toLowerCase()] = parsed;
-        } else if (/^@\(([\s\S]*)\)$/.test(rhsTrim)) {
-          const inner = rhsTrim.slice(2, -1);
-          vars[vName.toLowerCase()] = inner
-            .split(',')
-            .map((s) => String(evalScalar(s.trim(), vars)))
-            .join(',');
+        } else if (rhsTrim.includes('|')) {
+          const pipeRes = runPipeline(rhsTrim, vars);
+          if (pipeRes.error) {
+            errMsg = pipeRes.error;
+            errTerminating = Boolean(pipeRes.terminating);
+            if (errTerminating || !insideTry) break;
+          } else if (pipeRes.objects.length > 0) {
+            vars[vName.toLowerCase()] = pipeRes.objects.length === 1 ? pipeRes.objects[0] : pipeRes.objects;
+          } else if (pipeRes.scalars) {
+            vars[vName.toLowerCase()] = pipeRes.scalars;
+          } else {
+            vars[vName.toLowerCase()] = pipeRes.text;
+          }
         } else {
-          vars[vName.toLowerCase()] = evalScalar(rhsTrim, vars);
+          const arrOrRange = evalRangeOrArray(rhsTrim, vars);
+          if (arrOrRange !== null && (/^@\(|^\S+\.\.\S+$/.test(rhsTrim))) {
+            vars[vName.toLowerCase()] = arrOrRange;
+          } else {
+            vars[vName.toLowerCase()] = evalScalar(rhsTrim, vars);
+          }
         }
         continue;
       }
@@ -958,9 +1306,9 @@ export async function runPowerShellQuestion(
 
   const normLines = (s: string) =>
     s
-      .trim()
+      .replace(/^\n+|\n+$/g, '')
       .split('\n')
-      .map((l) => l.trim())
+      .map((l) => l.trimEnd())
       .join('\n');
 
   for (const check of question.validation.psChecks ?? []) {

@@ -4,7 +4,7 @@ Interactive, browser-based scripting practice and textbook handbook for **Python
 
 ## Features
 
-- **126 Hands-On Practice Questions** across 4 difficulty tiers (`Beginner`, `Easy`, `Core`, `Interview`) in Python (39, including everyday Mini-Tools), Linux Bash (33), SQL (24), and PowerShell (30).
+- **132 Hands-On Practice Questions** across 4 difficulty tiers (`Beginner`, `Easy`, `Core`, `Interview`) in Python (39, including everyday Mini-Tools), Linux Bash (33), SQL (24), and PowerShell (36, including Christmas Tree & Mini Poker projects).
 - **100% In-Browser Execution (Zero Backend):**
   - Real Python 3 via Pyodide WebAssembly
   - Real SQLite 3 via `sql.js` WebAssembly
