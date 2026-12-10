@@ -33,7 +33,7 @@ export const LINUX_QUESTIONS: Question[] = [
     guided: {
       kind: 'fill-blank',
       instruction: 'Type the 3-letter command that prints the current working directory.',
-      starterCode: `___
+      starterCode: `BLANK
 `,
     },
     hints: [
@@ -84,7 +84,7 @@ export const LINUX_QUESTIONS: Question[] = [
     guided: {
       kind: 'fill-blank',
       instruction: 'Add the missing flag to `ls` so hidden files are shown.',
-      starterCode: `ls -___
+      starterCode: `ls -BLANK
 `,
     },
     hints: [
@@ -135,7 +135,7 @@ export const LINUX_QUESTIONS: Question[] = [
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the line count to print only the top 2 lines.',
-      starterCode: `head -n ___ server.log
+      starterCode: `head -n BLANK server.log
 `,
     },
     hints: [
@@ -236,7 +236,7 @@ export const LINUX_QUESTIONS: Question[] = [
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the command and line count to inspect the last 2 lines.',
-      starterCode: `___ -n 2 server.log
+      starterCode: `BLANK -n 2 server.log
 `,
     },
     hints: [
@@ -342,7 +342,7 @@ export const LINUX_QUESTIONS: Question[] = [
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the pipe symbol and line-count flag.',
-      starterCode: `grep "Failed password" auth.log ___ wc ___
+      starterCode: `grep "Failed password" auth.log BLANK wc BLANK
 `,
     },
     hints: [
@@ -446,7 +446,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the remove command to delete `temp.tmp`.',
-      starterCode: `___ temp.tmp
+      starterCode: `BLANK temp.tmp
 `,
     },
     hints: [
@@ -541,7 +541,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Add the invert flag `-v` to hide `INFO` lines.',
-      starterCode: `grep ___ "INFO" server.log
+      starterCode: `grep BLANK "INFO" server.log
 `,
     },
     hints: [
@@ -592,7 +592,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the character ranges for `tr` to convert lowercase to uppercase.',
-      starterCode: `cat names.txt | tr '___' '___'
+      starterCode: `cat names.txt | tr 'BLANK' 'BLANK'
 `,
     },
     hints: [
@@ -640,7 +640,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the permission flag to add execute access.',
-      starterCode: `chmod ___ scripts/backup.sh
+      starterCode: `chmod BLANK scripts/backup.sh
 `,
     },
     hints: [
@@ -692,7 +692,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Complete the `find` command with the `-name` option and wildcard.',
-      starterCode: `find . ___ "*.log"
+      starterCode: `find . BLANK "*.log"
 `,
     },
     hints: [
@@ -793,7 +793,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the delimiter and field number for `cut`.',
-      starterCode: `cut -d___ -f___ users.csv
+      starterCode: `cut -dBLANK -fBLANK users.csv
 `,
     },
     hints: [
@@ -842,7 +842,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the old word and new word inside `sed` substitution syntax.',
-      starterCode: `sed 's/___/___/g' server.log
+      starterCode: `sed 's/BLANK/BLANK/g' server.log
 `,
     },
     hints: [
@@ -993,7 +993,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the `-s` flag and link name `latest.log`.',
-      starterCode: `ln ___ server.log ___
+      starterCode: `ln BLANK server.log BLANK
 `,
     },
     hints: [
@@ -1038,7 +1038,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the `tar` flags (`-czf`) and source folder (`logs`).',
-      starterCode: `tar ___ logs_backup.tar.gz ___
+      starterCode: `tar BLANK logs_backup.tar.gz BLANK
 `,
     },
     hints: [
@@ -1087,7 +1087,7 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pipe `ps aux` into `grep` to find `nginx`.',
-      starterCode: `ps aux | ___ nginx
+      starterCode: `ps aux | BLANK nginx
 `,
     },
     hints: [
@@ -1136,8 +1136,8 @@ mv notes.txt archive`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Export `APP_ENV=production` and print it with `$APP_ENV`.',
-      starterCode: `___ APP_ENV=production
-echo $___
+      starterCode: `BLANK APP_ENV=production
+echo $BLANK
 `,
     },
     hints: [
@@ -1186,7 +1186,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the `systemctl` action to inspect `nginx`.',
-      starterCode: `systemctl ___ nginx
+      starterCode: `systemctl BLANK nginx
 `,
     },
     hints: [
@@ -1237,7 +1237,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Complete the `awk`, `uniq`, and `sort` stages of the forensics pipeline.',
-      starterCode: `grep "Failed password" auth.log | awk '{print ___}' | sort | uniq ___ | sort ___ | head -n 1
+      starterCode: `grep "Failed password" auth.log | awk '{print BLANK}' | sort | uniq BLANK | sort BLANK | head -n 1
 `,
     },
     hints: [
@@ -1288,7 +1288,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Extract column `$3` and pipe through `sort | uniq -c`.',
-      starterCode: `awk '{print ___}' server.log | ___ | uniq -c
+      starterCode: `awk '{print BLANK}' server.log | BLANK | uniq -c
 `,
     },
     hints: [
@@ -1338,7 +1338,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pipe `ss -tulnp` into `grep` for `:443`.',
-      starterCode: `ss -tulnp | ___ :443
+      starterCode: `ss -tulnp | BLANK :443
 `,
     },
     hints: [
@@ -1387,7 +1387,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Run `df -h` and filter for `/dev/sda1`.',
-      starterCode: `___ -h | grep /dev/sda1
+      starterCode: `BLANK -h | grep /dev/sda1
 `,
     },
     hints: [
@@ -1436,7 +1436,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Chain `grep`, `cut -d, -f1`, and `sort`.',
-      starterCode: `grep engineering users.csv | cut -d___ -f___ | sort
+      starterCode: `grep engineering users.csv | cut -dBLANK -fBLANK | sort
 `,
     },
     hints: [
@@ -1484,7 +1484,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Deduplicate with `sort -u` and count with `wc -l`.',
-      starterCode: `grep "Failed password" auth.log | awk '{print $NF}' | sort ___ | wc ___
+      starterCode: `grep "Failed password" auth.log | awk '{print $NF}' | sort BLANK | wc BLANK
 `,
     },
     hints: [
@@ -1531,7 +1531,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Redirect stream `2` into `errors.log` using `2>`.',
-      starterCode: `cat missing.conf ___ errors.log
+      starterCode: `cat missing.conf BLANK errors.log
 `,
     },
     hints: [
@@ -1580,7 +1580,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Discard stderr with `2>/dev/null` and chain the fallback with `||`.',
-      starterCode: `cat missing.conf ___ ___ echo "Using defaults"
+      starterCode: `cat missing.conf BLANK BLANK echo "Using defaults"
 `,
     },
     hints: [
@@ -1630,7 +1630,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `grep -q` with `&&` for match and `||` for no match.',
-      starterCode: `grep ___ "CRITICAL" server.log ___ echo "Critical alert" ___ echo "No critical errors"
+      starterCode: `grep BLANK "CRITICAL" server.log BLANK echo "Critical alert" BLANK echo "No critical errors"
 `,
     },
     hints: [
@@ -1679,7 +1679,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `systemctl enable --now redis` (or `start` + `enable`).',
-      starterCode: `systemctl ___ --now redis
+      starterCode: `systemctl BLANK --now redis
 `,
     },
     hints: [
@@ -1726,7 +1726,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the graceful `systemctl` action for `nginx`.',
-      starterCode: `systemctl ___ nginx
+      starterCode: `systemctl BLANK nginx
 `,
     },
     hints: [
@@ -1775,7 +1775,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pass the `--failed` flag to `systemctl`.',
-      starterCode: `systemctl ___
+      starterCode: `systemctl BLANK
 `,
     },
     hints: [
@@ -1825,7 +1825,7 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `journalctl` with `-u` followed by the service name.',
-      starterCode: `journalctl ___ worker
+      starterCode: `journalctl BLANK worker
 `,
     },
     hints: [
@@ -1876,8 +1876,8 @@ echo $APP_ENV`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Chain `daemon-reload`, starting `redis`, restarting `worker`, and checking `is-active`.',
-      starterCode: `systemctl ___
-systemctl start ___
+      starterCode: `systemctl BLANK
+systemctl start BLANK
 systemctl restart worker
 systemctl is-active worker
 `,

@@ -287,8 +287,24 @@ export function CodeEditor({
           onChange={handleChange}
           onScroll={handleScroll}
           onKeyDown={handleKeyDown}
-          onClick={() => {
+          onClick={(e) => {
             tabCycleRef.current = null;
+            const ta = e.currentTarget;
+            if (ta.selectionStart !== ta.selectionEnd) return;
+            const pos = ta.selectionStart;
+            // One-click auto-select any `BLANK` (or legacy `___`) placeholder slot!
+            const rx = /BLANK|___/g;
+            let m: RegExpExecArray | null;
+            while ((m = rx.exec(value)) !== null) {
+              const s = m.index;
+              const end = s + m[0].length;
+              if (pos >= s && pos <= end) {
+                requestAnimationFrame(() => {
+                  ta.setSelectionRange(s, end);
+                });
+                break;
+              }
+            }
           }}
           onBlur={() => {
             tabCycleRef.current = null;

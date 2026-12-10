@@ -34,8 +34,8 @@ export const POWERSHELL_QUESTIONS: Question[] = [
       kind: 'fill-blank',
       instruction: 'Fill in the missing variable names to print the banner.',
       starterCode: `$server = "web-01"
-$status = ___
-Write-Output "$___ is $status"
+$status = BLANK
+Write-Output "$BLANK is $status"
 `,
     },
     hints: [
@@ -89,7 +89,7 @@ Write-Output "$server is $status"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the two property names after `Select-Object`.',
-      starterCode: `Get-Process | Select-Object ___, ___
+      starterCode: `Get-Process | Select-Object BLANK, BLANK
 `,
     },
     hints: [
@@ -144,7 +144,7 @@ Write-Output "$server is $status"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the status value inside `Where-Object`.',
-      starterCode: `Get-Service | Where-Object { $_.Status -eq "___" }
+      starterCode: `Get-Service | Where-Object { $_.Status -eq "BLANK" }
 `,
     },
     hints: [
@@ -256,7 +256,7 @@ Write-Output "$server is $status"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the sort flag and the `-First` count.',
-      starterCode: `Get-Process | Sort-Object MemoryMB -___ | Select-Object Name, MemoryMB -First ___
+      starterCode: `Get-Process | Sort-Object MemoryMB -BLANK | Select-Object Name, MemoryMB -First BLANK
 `,
     },
     hints: [
@@ -367,7 +367,7 @@ Write-Output "$server is $status"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pipe the filtered files into `Measure-Object`.',
-      starterCode: `Get-ChildItem -Filter "*.log" | ___
+      starterCode: `Get-ChildItem -Filter "*.log" | BLANK
 `,
     },
     hints: [
@@ -473,7 +473,7 @@ Write-Output "$server is $status"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the `-Filter` wildcard pattern to match `.log` files.',
-      starterCode: `Get-ChildItem -Filter "___"
+      starterCode: `Get-ChildItem -Filter "BLANK"
 `,
     },
     hints: [
@@ -585,7 +585,7 @@ $report`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the property name to group services by.',
-      starterCode: `Get-Service | Group-Object ___
+      starterCode: `Get-Service | Group-Object BLANK
 `,
     },
     hints: [
@@ -638,7 +638,7 @@ $report`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the property name and `-Sum` switch on `Measure-Object`.',
-      starterCode: `Get-Process | Where-Object { $_.CPU -gt 50 } | Measure-Object -Property ___ -___
+      starterCode: `Get-Process | Where-Object { $_.CPU -gt 50 } | Measure-Object -Property BLANK -BLANK
 `,
     },
     hints: [
@@ -688,7 +688,7 @@ $report`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pipe `Get-Process` into `Get-Member`.',
-      starterCode: `Get-Process | ___
+      starterCode: `Get-Process | BLANK
 `,
     },
     hints: [
@@ -739,7 +739,7 @@ $report`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `Test-Path` with `"config.json"`.',
-      starterCode: `___ "config.json"
+      starterCode: `BLANK "config.json"
 `,
     },
     hints: [
@@ -788,7 +788,7 @@ $report`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Pipe `Get-Content "app.log"` into `Select-String "ERROR"`.',
-      starterCode: `Get-Content "app.log" | ___ "ERROR"
+      starterCode: `Get-Content "app.log" | BLANK "ERROR"
 `,
     },
     hints: [
@@ -898,8 +898,8 @@ if ($disk -gt 85) {
       kind: 'fill-blank',
       instruction: 'Complete the `foreach` loop header to iterate over `$servers`.',
       starterCode: `$servers = @("web-01", "db-01")
-foreach ($s ___ $servers) {
-    Write-Output "Check $___"
+foreach ($s BLANK $servers) {
+    Write-Output "Check $BLANK"
 }
 `,
     },
@@ -952,7 +952,7 @@ foreach ($s in $servers) {
     guided: {
       kind: 'fill-blank',
       instruction: 'Add `ConvertTo-Json` at the end of the pipeline.',
-      starterCode: `Get-Process | Sort-Object CPU -Descending | Select-Object Name, CPU -First 1 | ___
+      starterCode: `Get-Process | Sort-Object CPU -Descending | Select-Object Name, CPU -First 1 | BLANK
 `,
     },
     hints: [
@@ -1007,7 +1007,7 @@ foreach ($s in $servers) {
     guided: {
       kind: 'fill-blank',
       instruction: 'Combine both conditions with `-and` and sort by `MemoryMB -Descending`.',
-      starterCode: `Get-Process | Where-Object { $_.CPU -gt 50 ___ $_.MemoryMB -gt 800 } | Sort-Object ___ -Descending
+      starterCode: `Get-Process | Where-Object { $_.CPU -gt 50 BLANK $_.MemoryMB -gt 800 } | Sort-Object BLANK -Descending
 `,
     },
     hints: [
@@ -1059,7 +1059,7 @@ foreach ($s in $servers) {
     guided: {
       kind: 'fill-blank',
       instruction: 'Complete the `Sort-Object`, `Select-Object`, and `ConvertTo-Json` stages.',
-      starterCode: `Get-Service | Where-Object { $_.Status -eq "Stopped" } | Sort-Object ___ | Select-Object Name, DisplayName | ___
+      starterCode: `Get-Service | Where-Object { $_.Status -eq "Stopped" } | Sort-Object BLANK | Select-Object Name, DisplayName | BLANK
 `,
     },
     hints: [
@@ -1113,10 +1113,10 @@ foreach ($s in $servers) {
       kind: 'fill-blank',
       instruction: 'Complete `param($Percent)` and the `elseif` condition.',
       starterCode: `function Test-DiskHealth {
-    param($___)
+    param($BLANK)
     if ($Percent -ge 90) {
         Write-Output "CRITICAL"
-    } ___ ($Percent -ge 80) {
+    } BLANK ($Percent -ge 80) {
         Write-Output "WARN"
     } else {
         Write-Output "OK"
@@ -1184,7 +1184,7 @@ Test-DiskHealth 75`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Chain `Get-Content`, `Select-String`, and `Measure-Object`.',
-      starterCode: `Get-Content "app.log" | ___ "ERROR" | ___
+      starterCode: `Get-Content "app.log" | BLANK "ERROR" | BLANK
 `,
     },
     hints: [
@@ -1238,7 +1238,7 @@ Test-DiskHealth 75`,
     Host = "app-01"
     CPU = 72
     Status = "Healthy"
-} | ___
+} | BLANK
 `,
     },
     hints: [
@@ -1293,7 +1293,7 @@ Test-DiskHealth 75`,
       instruction: 'Complete the inner `if` threshold and output message.',
       starterCode: `$disks = @(60, 91, 75, 95)
 foreach ($d in $disks) {
-    if ($d ___ 90) {
+    if ($d BLANK 90) {
         Write-Output "ALERT: $d%"
     }
 }
@@ -1353,8 +1353,8 @@ foreach ($d in $disks) {
       kind: 'fill-blank',
       instruction: 'Add `-ErrorAction Stop` so the missing-file error triggers `catch`.',
       starterCode: `try {
-    Get-Content "missing.log" ___ Stop
-} ___ {
+    Get-Content "missing.log" BLANK Stop
+} BLANK {
     Write-Output "File not found"
 }
 `,
@@ -1415,10 +1415,10 @@ foreach ($d in $disks) {
       kind: 'fill-blank',
       instruction: 'Fill in `-ErrorAction Stop`, `$($_.Exception.Message)`, and `finally`.',
       starterCode: `try {
-    Get-Service -Name "FakeSvc" -ErrorAction ___
+    Get-Service -Name "FakeSvc" -ErrorAction BLANK
 } catch {
-    Write-Output "Failed: $($_.Exception.___)"
-} ___ {
+    Write-Output "Failed: $($_.Exception.BLANK)"
+} BLANK {
     Write-Output "Audit complete"
 }
 `,
@@ -1478,12 +1478,12 @@ foreach ($d in $disks) {
     guided: {
       kind: 'fill-blank',
       instruction: 'Set `$ErrorActionPreference`, throw `"Invalid port"`, and log it in `catch`.',
-      starterCode: `$ErrorActionPreference = "___"
+      starterCode: `$ErrorActionPreference = "BLANK"
 $port = 0
 
 try {
     if ($port -le 0) {
-        ___ "Invalid port"
+        BLANK "Invalid port"
     }
 } catch {
     Write-Output "Error: $($_.Exception.Message)"
@@ -1558,11 +1558,11 @@ try {
 
 function Get-HostBanner {
     param($HostName)
-    $tag = ___-HostTag $HostName
+    $tag = BLANK-HostTag $HostName
     Write-Output "$tag ONLINE"
 }
 
-___ -Function Get-HostBanner
+BLANK -Function Get-HostBanner
 
 Get-HostBanner -HostName "web-01"
 `,
@@ -1629,7 +1629,7 @@ Get-HostBanner -HostName "web-01"`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in `New-ModuleManifest`, `-RootModule`, and `-FunctionsToExport`.',
-      starterCode: `___ -Path "ServerTools.psd1" -___ "ServerTools.psm1" -ModuleVersion "1.0.0" -___ @("Get-HostBanner")
+      starterCode: `BLANK -Path "ServerTools.psd1" -BLANK "ServerTools.psm1" -ModuleVersion "1.0.0" -BLANK @("Get-HostBanner")
 `,
     },
     hints: [
@@ -1692,7 +1692,7 @@ Get-HostBanner -HostName "web-01"`,
 function Get-DiskAlert {
     param($Percent)
     if ($Percent -ge 90) {
-        $msg = ___-AlertText $Percent
+        $msg = BLANK-AlertText $Percent
         Write-Output $msg
     } else {
         Write-Output "OK"
@@ -1703,7 +1703,7 @@ function Test-ServerReady {
     Write-Output "READY"
 }
 
-Export-ModuleMember -Function ___, ___
+Export-ModuleMember -Function BLANK, BLANK
 
 Get-DiskAlert -Percent 92
 Get-Command -Module ServerTools
@@ -1780,9 +1780,9 @@ Get-Command -Module ServerTools`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the range `1..4` and the spaces/stars formulas.',
-      starterCode: `foreach ($i in 1..___) {
+      starterCode: `foreach ($i in 1..BLANK) {
     $spaces = " " * (4 - $i)
-    $stars = "*" * (2 * $i - ___)
+    $stars = "*" * (2 * $i - BLANK)
     Write-Output ($spaces + $stars)
 }
 `,
@@ -1837,10 +1837,10 @@ Get-Command -Module ServerTools`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use the reverse range `5..1` and output `"Blast off!"` afterwards.',
-      starterCode: `foreach ($n in ___..1) {
+      starterCode: `foreach ($n in BLANK..1) {
     Write-Output $n
 }
-Write-Output "___"
+Write-Output "BLANK"
 `,
     },
     hints: [
@@ -1896,9 +1896,9 @@ $ranks = @("A", "K", "Q")
       starterCode: `$suits = @("Hearts", "Spades")
 $ranks = @("A", "K", "Q")
 
-foreach ($suit in ___) {
-    foreach ($rank in ___) {
-        Write-Output "$rank of ___"
+foreach ($suit in BLANK) {
+    foreach ($rank in BLANK) {
+        Write-Output "$rank of BLANK"
     }
 }
 `,
@@ -1962,12 +1962,12 @@ foreach ($suit in $suits) {
       instruction: 'Fill in `-gt`, `-lt`, and the `"Draw"` branch.',
       starterCode: `function Get-RoundWinner {
     param($Player, $Cpu)
-    if ($Player ___ $Cpu) {
+    if ($Player BLANK $Cpu) {
         Write-Output "Player Wins"
-    } elseif ($Player ___ $Cpu) {
+    } elseif ($Player BLANK $Cpu) {
         Write-Output "CPU Wins"
     } else {
-        Write-Output "___"
+        Write-Output "BLANK"
     }
 }
 
@@ -2050,7 +2050,7 @@ Get-RoundWinner 3 3`,
     [PSCustomObject]@{ Rank = "2"; Suit = "Hearts" }
 )
 
-$hand | Group-Object ___ | Where-Object { $_.Count ___ 2 } | Select-Object Name, Count
+$hand | Group-Object BLANK | Where-Object { $_.Count BLANK 2 } | Select-Object Name, Count
 `,
     },
     hints: [
@@ -2113,14 +2113,14 @@ $hand | Group-Object Rank | Where-Object { $_.Count -eq 2 } | Select-Object Name
       instruction: 'Complete `Sort-Object -Unique`, `Group-Object`, and the hand-rank branches.',
       starterCode: `function Test-PokerHand {
     param($Ranks, $Suits)
-    $uniqueSuits = $Suits | Sort-Object ___
+    $uniqueSuits = $Suits | Sort-Object BLANK
     if ($uniqueSuits.Count -eq 1) {
         Write-Output "Flush"
     } else {
-        $top = $Ranks | ___ | Sort-Object Count -Descending | Select-Object -First 1
+        $top = $Ranks | BLANK | Sort-Object Count -Descending | Select-Object -First 1
         if ($top.Count -eq 4) {
             Write-Output "Four of a Kind"
-        } elseif ($top.Count -eq ___) {
+        } elseif ($top.Count -eq BLANK) {
             Write-Output "Three of a Kind"
         } elseif ($top.Count -eq 2) {
             Write-Output "One Pair"

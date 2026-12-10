@@ -935,6 +935,21 @@ export function PracticePage({
               {mode === 'guided' ? (
                 <>
                   <strong style={{ color: 'var(--text-primary)' }}>Guided Mode:</strong>{' '}
+                  {question.guided.kind === 'fill-blank' && (
+                    <>
+                      Click{' '}
+                      <span
+                        className="mx-0.5 rounded px-1 py-0.5 font-mono text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: 'rgba(245, 158, 11, 0.18)',
+                          color: 'var(--warning)',
+                        }}
+                      >
+                        BLANK
+                      </span>{' '}
+                      to replace it ·{' '}
+                    </>
+                  )}
                   <InlineText text={question.guided.instruction} />
                 </>
               ) : (

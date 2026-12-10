@@ -32,10 +32,10 @@ export const PYTHON_QUESTIONS: Question[] = [
 `,
     guided: {
       kind: 'fill-blank',
-      instruction: 'Fill in the blanks (`___`) to create both variables and print the badge.',
-      starterCode: `name = ___
+      instruction: 'Fill in the blanks (`BLANK`) to create both variables and print the badge.',
+      starterCode: `name = BLANK
 role = "Analyst"
-print(f"{___} - {role}")
+print(f"{BLANK} - {role}")
 `,
     },
     hints: [
@@ -90,7 +90,7 @@ print(f"{name} - {role}")`,
       instruction: 'Fill in the multiplication and shipping cost to compute `total`.',
       starterCode: `price = 25
 qty = 4
-total = price ___ qty + ___
+total = price BLANK qty + BLANK
 print(total)
 `,
     },
@@ -260,8 +260,8 @@ print(price)`,
       kind: 'fill-blank',
       instruction: 'Fill in the delimiter inside `.split()` and pass `fruits` to `len()`.',
       starterCode: `line = "apple,banana,mango"
-fruits = line.split("___")
-print(len(___))
+fruits = line.split("BLANK")
+print(len(BLANK))
 `,
     },
     hints: [
@@ -315,7 +315,7 @@ print(len(fruits))`,
       instruction: 'Use the `in` operator to check whether `user` is inside `admins`.',
       starterCode: `admins = ["maya", "noah"]
 user = "maya"
-allowed = user ___ admins
+allowed = user BLANK admins
 print(allowed)
 `,
     },
@@ -370,8 +370,8 @@ print(allowed)`,
       instruction: 'Complete the loop condition and counter update.',
       starterCode: `scores = [55, 82, 71, 48, 90]
 passed = 0
-for score in ___:
-    if score ___ 70:
+for score in BLANK:
+    if score BLANK 70:
         passed += 1
 print(passed)
 `,
@@ -479,8 +479,8 @@ print(today_tasks)`,
       kind: 'fill-blank',
       instruction: 'Fill in the two list methods to add `"python"` and sort the list.',
       starterCode: `tags = ["sql", "linux"]
-tags.___("python")
-tags.___()
+tags.BLANK("python")
+tags.BLANK()
 print(tags)
 `,
     },
@@ -581,7 +581,7 @@ print(avg)`,
       kind: 'fill-blank',
       instruction: 'Use `set()` to remove duplicate emails and `len()` to print the count.',
       starterCode: `emails = ["a@x.com", "b@x.com", "a@x.com", "c@x.com"]
-unique_emails = ___(emails)
+unique_emails = BLANK(emails)
 print(len(unique_emails))
 `,
     },
@@ -681,9 +681,9 @@ for num, step in enumerate(steps, start=1):
       kind: 'fill-blank',
       instruction: 'Fill in the loop condition and decrease `n` by `1` each iteration.',
       starterCode: `n = 3
-while n ___ 0:
+while n BLANK 0:
     print(n)
-    n -= ___
+    n -= BLANK
 `,
     },
     hints: [
@@ -735,7 +735,7 @@ while n > 0:
       kind: 'fill-blank',
       instruction: 'Unpack both values from `endpoint` into `host` and `port`.',
       starterCode: `endpoint = ("web-01", 443)
-___, ___ = endpoint
+BLANK, BLANK = endpoint
 print(f"{host}:{port}")
 `,
     },
@@ -792,8 +792,8 @@ print(f"{host}:{port}")`,
       kind: 'fill-blank',
       instruction: 'Fill in the missing key to update and print the banana count.',
       starterCode: `stock = {"apple": 12, "banana": 5, "mango": 0}
-stock[___] = 8
-print(stock[___])
+stock[BLANK] = 8
+print(stock[BLANK])
 `,
     },
     hints: [
@@ -904,7 +904,7 @@ print(result)`,
       kind: 'fill-blank',
       instruction: 'Fill in the comprehension condition to keep only even numbers.',
       starterCode: `nums = [1, 2, 3, 4, 5, 6]
-evens = [n for n in nums if n % 2 == ___]
+evens = [n for n in nums if n % 2 == BLANK]
 print(evens)
 `,
     },
@@ -1017,10 +1017,10 @@ print(counts["red"])`,
       kind: 'fill-blank',
       instruction: 'Fill in `try`, `except`, and the fallback return value `0`.',
       starterCode: `def safe_divide(a, b):
-    ___:
+    BLANK:
         return a / b
-    ___ ZeroDivisionError:
-        return ___
+    BLANK ZeroDivisionError:
+        return BLANK
 
 print(safe_divide(10, 0))
 `,
@@ -1078,9 +1078,9 @@ print(safe_divide(10, 0))`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Import `json` and call `json.loads(raw)` to turn the string into a dictionary.',
-      starterCode: `import ___
+      starterCode: `import BLANK
 raw = '{"user": "Maya", "active": true}'
-data = json.___(raw)
+data = json.BLANK(raw)
 print(data["user"])
 `,
     },
@@ -1135,11 +1135,11 @@ print(data["user"])`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the file modes (`"w"` and `"r"`) and `.read()` call.',
-      starterCode: `with open("status.txt", "___") as f:
+      starterCode: `with open("status.txt", "BLANK") as f:
     f.write("System OK")
 
-with open("status.txt", "___") as f:
-    content = f.___()
+with open("status.txt", "BLANK") as f:
+    content = f.BLANK()
 
 print(content)
 `,
@@ -1197,8 +1197,8 @@ print(content)`,
       instruction: 'Complete `__init__` to store `name` and `ip` on `self`.',
       starterCode: `class Server:
     def __init__(self, name, ip):
-        self.name = ___
-        self.___ = ip
+        self.name = BLANK
+        self.BLANK = ip
 
 s = Server("web-01", "10.0.0.5")
 print(f"{s.name} ({s.ip})")
@@ -1345,9 +1345,9 @@ print(s)`,
     def __init__(self, name):
         self.name = name
 
-class WebServer(___):
+class WebServer(BLANK):
     def __init__(self, name, port):
-        ___().__init__(name)
+        BLANK().__init__(name)
         self.port = port
 
 w = WebServer("api-01", 443)
@@ -1426,8 +1426,8 @@ Failed root from 10.0.0.5"""
 
 counts = {}
 for line in logs.splitlines():
-    if "___" in line:
-        ip = line.split()[___]
+    if "BLANK" in line:
+        ip = line.split()[BLANK]
         counts[ip] = counts.get(ip, 0) + 1
 
 top_ip = max(counts, key=counts.get)
@@ -1576,8 +1576,8 @@ note = "Gateway saw ERR-503 then ERR-104; retry hit ERR-503 and ERR-209."
       starterCode: `import re
 
 note = "Gateway saw ERR-503 then ERR-104; retry hit ERR-503 and ERR-209."
-raw = re.findall(r"___", note)
-codes = sorted(___(raw))
+raw = re.findall(r"BLANK", note)
+codes = sorted(BLANK(raw))
 print(codes)
 `,
     },
@@ -1647,8 +1647,8 @@ test-01,dev,40"""
 
 totals = {}
 for row in csv.DictReader(io.StringIO(csv_text)):
-    env = row["___"]
-    totals[env] = totals.get(env, 0) + ___(row["used_gb"])
+    env = row["BLANK"]
+    totals[env] = totals.get(env, 0) + BLANK(row["used_gb"])
 
 print(totals["prod"])
 `,
@@ -1786,9 +1786,9 @@ backup = ["db-01", "cache-01", "web-01"]
 merged = []
 seen = set()
 for host in primary + backup:
-    if host not in ___:
+    if host not in BLANK:
         seen.add(host)
-        merged.___(host)
+        merged.BLANK(host)
 
 print(merged)
 `,
@@ -1850,8 +1850,8 @@ print(merged)`,
       instruction: 'Fill in `int(text)` and catch `ValueError` to return `8080`.',
       starterCode: `def parse_port(text):
     try:
-        return ___(text)
-    except ___:
+        return BLANK(text)
+    except BLANK:
         return 8080
 
 print(parse_port("abc"))
@@ -1915,9 +1915,9 @@ print(parse_port("abc"))`,
       starterCode: `try:
     with open("missing.conf") as f:
         print(f.read())
-except ___:
+except BLANK:
     print("Config missing")
-___:
+BLANK:
     print("Done checking")
 `,
     },
@@ -1973,12 +1973,12 @@ finally:
       instruction: 'Use `raise ValueError("Invalid port")` and catch it with `as err`.',
       starterCode: `def check_port(port):
     if port < 1 or port > 65535:
-        ___ ValueError("Invalid port")
+        BLANK ValueError("Invalid port")
     return port
 
 try:
     check_port(70000)
-except ValueError as ___:
+except ValueError as BLANK:
     print(err)
 `,
     },
@@ -2045,9 +2045,9 @@ except ValueError as err:
 tip_percent = 15
 people = 4
 
-total = bill * (1 + ___ / 100)
-per_person = round(total / ___, 2)
-print(f"Each pays: \${___}")
+total = bill * (1 + BLANK / 100)
+per_person = round(total / BLANK, 2)
+print(f"Each pays: \${BLANK}")
 `,
     },
     hints: [
@@ -2101,10 +2101,10 @@ print(f"Each pays: \${per_person}")`,
       kind: 'fill-blank',
       instruction: 'Check `len(pw) >= 8` and whether any character satisfies `.isdigit()`.',
       starterCode: `def check_password(pw):
-    has_digit = any(ch.___() for ch in pw)
-    if len(pw) >= ___ and has_digit:
+    has_digit = any(ch.BLANK() for ch in pw)
+    if len(pw) >= BLANK and has_digit:
         return "Strong"
-    return "___"
+    return "BLANK"
 
 print(check_password("camel2026"))
 `,
@@ -2164,8 +2164,8 @@ print(check_password("camel2026"))`,
       instruction: 'Fill in the `"C"` and `"F"` conversion formulas.',
       starterCode: `def convert_temp(value, unit):
     if unit == "C":
-        return round(value * 9 / 5 + ___, 1)
-    elif unit == "___":
+        return round(value * 9 / 5 + BLANK, 1)
+    elif unit == "BLANK":
         return round((value - 32) * 5 / 9, 1)
 
 print(convert_temp(25, "C"))
@@ -2238,8 +2238,8 @@ print(convert_temp(25, "C"))`,
 ]
 
 def cart_total(cart, discount=0):
-    subtotal = sum(entry["___"] * entry["___"] for entry in cart)
-    final = subtotal * (1 - ___ / 100)
+    subtotal = sum(entry["BLANK"] * entry["BLANK"] for entry in cart)
+    final = subtotal * (1 - BLANK / 100)
     return round(final, 2)
 
 print(cart_total(cart, 10))
@@ -2306,8 +2306,8 @@ print(cart_total(cart, 10))`,
       instruction: 'Lowercase, split into words, and tally with `.get(word, 0) + 1`.',
       starterCode: `def word_stats(text):
     counts = {}
-    for word in text.___().___():
-        counts[word] = counts.___(word, 0) + 1
+    for word in text.BLANK().BLANK():
+        counts[word] = counts.BLANK(word, 0) + 1
     return counts
 
 print(word_stats("Code clean write clean code"))
@@ -2378,13 +2378,13 @@ print(word_stats("Code clean write clean code"))`,
         self.expenses = []
 
     def add(self, name, amount):
-        self.expenses.___((name, amount))
+        self.expenses.BLANK((name, amount))
 
     def total(self):
-        return sum(amount for _, amount in self.___)
+        return sum(amount for _, amount in self.BLANK)
 
     def remaining(self):
-        return self.limit - self.___()
+        return self.limit - self.BLANK()
 
 tracker = BudgetTracker(100)
 tracker.add("Lunch", 18)

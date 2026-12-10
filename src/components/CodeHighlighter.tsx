@@ -240,24 +240,62 @@ export function HighlightedCode({ code, track, theme, className = '' }: Highligh
   const lines = useMemo(() => code.split('\n'), [code]);
   const colors = TOKEN_COLORS[theme];
 
+  const blankStyle = {
+    backgroundColor: theme === 'dark' ? 'rgba(245, 158, 11, 0.24)' : 'rgba(245, 158, 11, 0.22)',
+    color: theme === 'dark' ? '#fbbf24' : '#b45309',
+    borderRadius: '3px',
+    boxShadow:
+      theme === 'dark'
+        ? 'inset 0 -1.5px 0 rgba(251, 191, 36, 0.7)'
+        : 'inset 0 -1.5px 0 rgba(180, 83, 9, 0.55)',
+    fontWeight: 600,
+  } as const;
+
   return (
     <code className={`font-mono ${className}`}>
       {lines.map((line, lineIdx) => {
         const tokens = tokenizeLine(line, track);
         return (
           <Fragment key={lineIdx}>
-            {tokens.map((t, ti) => (
-              <span
-                key={ti}
-                style={{
-                  color: colors[t.kind],
-                  fontStyle: t.kind === 'comment' ? 'italic' : undefined,
-                  fontWeight: t.kind === 'keyword' ? 500 : undefined,
-                }}
-              >
-                {t.value}
-              </span>
-            ))}
+            {tokens.map((t, ti) => {
+              if (t.value.includes('BLANK') || t.value.includes('___')) {
+                const segs = t.value.split(/(BLANK|___)/g);
+                return (
+                  <Fragment key={ti}>
+                    {segs.map((seg, si) =>
+                      seg === 'BLANK' || seg === '___' ? (
+                        <span key={si} style={blankStyle}>
+                          {seg}
+                        </span>
+                      ) : seg ? (
+                        <span
+                          key={si}
+                          style={{
+                            color: colors[t.kind],
+                            fontStyle: t.kind === 'comment' ? 'italic' : undefined,
+                            fontWeight: t.kind === 'keyword' ? 500 : undefined,
+                          }}
+                        >
+                          {seg}
+                        </span>
+                      ) : null
+                    )}
+                  </Fragment>
+                );
+              }
+              return (
+                <span
+                  key={ti}
+                  style={{
+                    color: colors[t.kind],
+                    fontStyle: t.kind === 'comment' ? 'italic' : undefined,
+                    fontWeight: t.kind === 'keyword' ? 500 : undefined,
+                  }}
+                >
+                  {t.value}
+                </span>
+              );
+            })}
             {lineIdx < lines.length - 1 ? '\n' : ''}
           </Fragment>
         );

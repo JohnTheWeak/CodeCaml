@@ -149,8 +149,8 @@ export const SQL_QUESTIONS: Question[] = [
       kind: 'fill-blank',
       instruction: 'Fill in the table name and filter condition.',
       starterCode: `SELECT name, salary
-FROM ___
-WHERE salary ___ 80000;
+FROM BLANK
+WHERE salary BLANK 80000;
 `,
     },
     hints: [
@@ -205,7 +205,7 @@ WHERE salary > 80000;`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Add the keyword that removes duplicates from the selected column.',
-      starterCode: `SELECT ___ department
+      starterCode: `SELECT BLANK department
 FROM employees
 ORDER BY department ASC;
 `,
@@ -391,7 +391,7 @@ LIMIT 3;`,
       instruction: 'Fill in the `LIKE` pattern with `%` wildcards.',
       starterCode: `SELECT name, price
 FROM products
-WHERE name LIKE '___';
+WHERE name LIKE 'BLANK';
 `,
     },
     hints: [
@@ -445,9 +445,9 @@ WHERE name LIKE '%Desk%';`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Complete the count alias and GROUP BY column.',
-      starterCode: `SELECT department, COUNT(*) AS ___
+      starterCode: `SELECT department, COUNT(*) AS BLANK
 FROM employees
-GROUP BY ___;
+GROUP BY BLANK;
 `,
     },
     hints: [
@@ -632,7 +632,7 @@ HAVING COUNT(*) >= 2;`,
       instruction: 'Fill in the missing JOIN table and matching ON condition.',
       starterCode: `SELECT customers.name, orders.total
 FROM orders
-INNER JOIN ___ ON orders.customer_id = ___.id
+INNER JOIN BLANK ON orders.customer_id = BLANK.id
 ORDER BY orders.id ASC;
 `,
     },
@@ -769,10 +769,10 @@ ORDER BY id ASC;`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Fill in the `SUM` aggregation and `GROUP BY` column.',
-      starterCode: `SELECT customers.name, ___(orders.total) AS total_spent
+      starterCode: `SELECT customers.name, BLANK(orders.total) AS total_spent
 FROM orders
 INNER JOIN customers ON orders.customer_id = customers.id
-GROUP BY ___
+GROUP BY BLANK
 ORDER BY total_spent DESC;
 `,
     },
@@ -837,7 +837,7 @@ ORDER BY total_spent DESC;`,
       instruction: 'Complete the subquery inside `WHERE` to compute the average salary.',
       starterCode: `SELECT name, salary
 FROM employees
-WHERE salary > (SELECT ___(salary) FROM employees);
+WHERE salary > (SELECT BLANK(salary) FROM employees);
 `,
     },
     hints: [
@@ -894,7 +894,7 @@ WHERE salary > (SELECT AVG(salary) FROM employees);`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `COALESCE` to replace `NULL` emails with `\'No Email\'`.',
-      starterCode: `SELECT name, ___(email, 'No Email') AS contact_email
+      starterCode: `SELECT name, BLANK(email, 'No Email') AS contact_email
 FROM contacts
 ORDER BY id ASC;
 `,
@@ -958,8 +958,8 @@ ORDER BY id ASC;`,
       instruction: 'Use `LEFT JOIN` and `IS NULL` to find customers with no orders.',
       starterCode: `SELECT customers.name
 FROM customers
-___ JOIN orders ON customers.id = orders.customer_id
-WHERE orders.id IS ___;
+BLANK JOIN orders ON customers.id = orders.customer_id
+WHERE orders.id IS BLANK;
 `,
     },
     hints: [
@@ -1069,13 +1069,13 @@ ORDER BY email ASC;`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Complete the `WITH ... AS (...)` CTE definition and main query.',
-      starterCode: `___ big_orders AS (
+      starterCode: `BLANK big_orders AS (
   SELECT id, total
   FROM orders
   WHERE total >= 200
 )
 SELECT id, total
-FROM ___
+FROM BLANK
 ORDER BY total DESC;
 `,
     },
@@ -1136,7 +1136,7 @@ ORDER BY total DESC;`,
       kind: 'fill-blank',
       instruction: 'Fill in `PARTITION BY` and `ORDER BY` inside the `OVER (...)` window.',
       starterCode: `SELECT name, department, salary,
-  ROW_NUMBER() OVER (___ BY department ORDER BY salary ___) AS dept_rank
+  ROW_NUMBER() OVER (BLANK BY department ORDER BY salary BLANK) AS dept_rank
 FROM employees
 ORDER BY department ASC, dept_rank ASC;
 `,
@@ -1200,8 +1200,8 @@ ORDER BY department ASC, dept_rank ASC;`,
       kind: 'fill-blank',
       instruction: 'Fill in `SET` and `WHERE` on the `UPDATE` statement.',
       starterCode: `UPDATE employees
-___ salary = salary + 5000
-___ department = 'Support';
+BLANK salary = salary + 5000
+BLANK department = 'Support';
 
 SELECT name, salary
 FROM employees
@@ -1265,8 +1265,8 @@ WHERE department = 'Support';`,
       instruction: 'Group by `email` and filter with `HAVING COUNT(*) > 1`.',
       starterCode: `SELECT email
 FROM accounts
-GROUP BY ___
-HAVING COUNT(*) > ___
+GROUP BY BLANK
+HAVING COUNT(*) > BLANK
 ORDER BY email ASC;
 `,
     },
@@ -1327,8 +1327,8 @@ ORDER BY email ASC;`,
   FROM employees
 )
 SELECT department, name, salary
-FROM ___
-WHERE rnk <= ___
+FROM BLANK
+WHERE rnk <= BLANK
 ORDER BY department ASC, salary DESC;
 `,
     },
@@ -1398,9 +1398,9 @@ ORDER BY department ASC, salary DESC;`,
     guided: {
       kind: 'fill-blank',
       instruction: 'Use `LEFT JOIN` and `COALESCE(SUM(orders.total), 0)`.',
-      starterCode: `SELECT customers.name, ___(SUM(orders.total), 0) AS total_spent
+      starterCode: `SELECT customers.name, BLANK(SUM(orders.total), 0) AS total_spent
 FROM customers
-___ JOIN orders ON customers.id = orders.customer_id
+BLANK JOIN orders ON customers.id = orders.customer_id
 GROUP BY customers.name
 ORDER BY total_spent DESC, customers.name ASC;
 `,
@@ -1464,7 +1464,7 @@ ORDER BY total_spent DESC, customers.name ASC;`,
       starterCode: `SELECT department
 FROM employees
 GROUP BY department
-___ AVG(salary) > (SELECT ___(salary) FROM employees);
+BLANK AVG(salary) > (SELECT BLANK(salary) FROM employees);
 `,
     },
     hints: [
@@ -1520,7 +1520,7 @@ HAVING AVG(salary) > (SELECT AVG(salary) FROM employees);`,
       kind: 'fill-blank',
       instruction: 'Complete the `SUM(total) OVER (ORDER BY id ASC)` window function.',
       starterCode: `SELECT id, total,
-  ___(total) OVER (ORDER BY id ASC) AS running_total
+  BLANK(total) OVER (ORDER BY id ASC) AS running_total
 FROM orders
 ORDER BY id ASC;
 `,
@@ -1582,7 +1582,7 @@ ORDER BY id ASC;`,
       starterCode: `SELECT DISTINCT salary
 FROM employees
 ORDER BY salary DESC
-LIMIT 1 OFFSET ___;
+LIMIT 1 OFFSET BLANK;
 `,
     },
     hints: [
