@@ -8,6 +8,71 @@ interface VNode {
 
 type VFS = Record<string, VNode>;
 
+interface SystemdUnit {
+  description: string;
+  active: 'active (running)' | 'inactive (dead)' | 'failed';
+  enabled: 'enabled' | 'disabled';
+  reloaded: boolean;
+  logs: string[];
+}
+
+interface LinuxRunState {
+  cwd: string;
+  env: Record<string, string>;
+  lastExitCode: number;
+  strictExit: boolean;
+  daemonReloaded: boolean;
+  services: Record<string, SystemdUnit>;
+}
+
+function createInitialServices(): Record<string, SystemdUnit> {
+  return {
+    nginx: {
+      description: 'High Performance Web Server',
+      active: 'active (running)',
+      enabled: 'enabled',
+      reloaded: false,
+      logs: [
+        'Dec 10 08:00:00 prod-01 nginx[1042]: Starting High Performance Web Server...',
+        'Dec 10 08:00:01 prod-01 nginx[1042]: Started nginx.service on port 80 and 443',
+        'Dec 10 09:12:04 prod-01 nginx[1042]: Reloading configuration after TLS cert update',
+      ],
+    },
+    postgresql: {
+      description: 'PostgreSQL Database',
+      active: 'active (running)',
+      enabled: 'enabled',
+      reloaded: false,
+      logs: [
+        'Dec 10 08:00:02 prod-01 postgres[1108]: database system is ready to accept connections',
+        'Dec 10 09:04:12 prod-01 postgres[1108]: ERROR: connection pool limit reached',
+      ],
+    },
+    redis: {
+      description: 'Redis In-Memory Store',
+      active: 'inactive (dead)',
+      enabled: 'disabled',
+      reloaded: false,
+      logs: [
+        'Dec 10 07:45:10 prod-01 redis-server[902]: Received SIGTERM scheduling shutdown',
+        'Dec 10 07:45:11 prod-01 redis-server[902]: Redis is now ready to exit, bye bye...',
+      ],
+    },
+    worker: {
+      description: 'Background Job Worker',
+      active: 'failed',
+      enabled: 'enabled',
+      reloaded: false,
+      logs: [
+        'Dec 10 09:10:01 prod-01 worker[2210]: Starting Background Job Worker...',
+        'Dec 10 09:10:02 prod-01 worker[2210]: ERROR: Cannot connect to redis://127.0.0.1:6379',
+        'Dec 10 09:10:02 prod-01 systemd[1]: worker.service: Main process exited, code=exited, status=1/FAILURE',
+        'Dec 10 09:10:02 prod-01 systemd[1]: Failed to start Background Job Worker.',
+      ],
+    },
+  };
+}
+
 function createInitialFS(): VFS {
   return {
     '/': { type: 'dir', mode: '755' },
@@ -85,6 +150,26 @@ function createInitialFS(): VFS {
       type: 'file',
       mode: '644',
       content: 'old cache data\n',
+    },
+    '/etc': { type: 'dir', mode: '755' },
+    '/etc/systemd': { type: 'dir', mode: '755' },
+    '/etc/systemd/system': { type: 'dir', mode: '755' },
+    '/etc/systemd/system/worker.service': {
+      type: 'file',
+      mode: '644',
+      content: [
+        '[Unit]',
+        'Description=Background Job Worker',
+        'After=network.target redis.service',
+        '',
+        '[Service]',
+        'User=app',
+        'ExecStart=/usr/bin/python3 /opt/worker/main.py',
+        'Restart=on-failure',
+        '',
+        '[Install]',
+        'WantedBy=multi-user.target',
+      ].join('\n') + '\n',
     },
   };
 }
@@ -188,11 +273,17 @@ function executeSingle(
   rawCmd: string,
   stdin: string,
   fs: VFS,
-  state: { cwd: string; env: Record<string, string>; lastExitCode: number; strictExit: boolean }
+  state: LinuxRunState
 ): { stdout: string; stderr: string; exitCode?: number } {
   const expandedCmd = expandEnvVars(rawCmd, state.env, state.lastExitCode);
-  const tokens = tokenize(expandedCmd.trim());
+  let tokens = tokenize(expandedCmd.trim());
   if (tokens.length === 0) return { stdout: '', stderr: '', exitCode: 0 };
+
+  // Support optional `sudo` prefix seamlessly
+  if (tokens[0] === 'sudo') {
+    tokens = tokens.slice(1);
+    if (tokens.length === 0) return { stdout: '', stderr: 'sudo: missing command', exitCode: 1 };
+  }
 
   const cmd = tokens[0];
   const args = tokens.slice(1);
@@ -622,19 +713,174 @@ function executeSingle(
     }
 
     case 'systemctl': {
-      const [action, service] = args;
-      if (!action || !service) return { stdout: '', stderr: 'systemctl: usage systemctl status <service>' };
-      const services: Record<string, string> = {
-        nginx: '● nginx.service - High Performance Web Server\n   Active: active (running) since Mon 08:00:00 UTC',
-        postgresql: '● postgresql.service - PostgreSQL Database\n   Active: active (running) since Mon 08:00:02 UTC',
-        redis: '● redis.service - Redis In-Memory Store\n   Active: inactive (dead)',
-      };
-      const cleanSvc = service.replace(/\.service$/, '');
-      if (action === 'status') {
-        if (!services[cleanSvc]) return { stdout: '', stderr: `Unit ${service}.service could not be found.` };
-        return { stdout: services[cleanSvc] + '\n', stderr: '' };
+      const flags = args.filter((a) => a.startsWith('-'));
+      const positional = args.filter((a) => !a.startsWith('-'));
+      const hasFailedFlag =
+        flags.includes('--failed') ||
+        flags.some((f) => f === '--state=failed') ||
+        args.some((a, idx) => a === '--state' && args[idx + 1] === 'failed');
+      const hasNowFlag = flags.includes('--now');
+      const action = positional[0] ?? (hasFailedFlag ? 'list-units' : '');
+
+      if (!action) {
+        return { stdout: '', stderr: 'systemctl: missing action (try status, start, restart, reload, enable, --failed)', exitCode: 1 };
       }
-      return { stdout: `${action} ${cleanSvc}.service completed\n`, stderr: '' };
+
+      if (action === 'daemon-reload') {
+        state.daemonReloaded = true;
+        return { stdout: '', stderr: '', exitCode: 0 };
+      }
+
+      if (action === 'list-units') {
+        const entries = Object.entries(state.services).filter(([, u]) =>
+          hasFailedFlag ? u.active === 'failed' : true
+        );
+        const header = 'UNIT                LOAD   ACTIVE   SUB     DESCRIPTION';
+        const rows = entries.map(([name, u]) => {
+          const activeCol = u.active === 'active (running)' ? 'active  ' : u.active === 'failed' ? 'failed  ' : 'inactive';
+          const subCol = u.active === 'active (running)' ? 'running' : u.active === 'failed' ? 'failed ' : 'dead   ';
+          return `${`${name}.service`.padEnd(19)} loaded ${activeCol} ${subCol} ${u.description}`;
+        });
+        return {
+          stdout: [header, ...rows, '', `${entries.length} loaded units listed.`].join('\n') + '\n',
+          stderr: '',
+          exitCode: 0,
+        };
+      }
+
+      const rawSvc = positional[1];
+      if (!rawSvc) {
+        return { stdout: '', stderr: `systemctl ${action}: missing service name`, exitCode: 1 };
+      }
+      const cleanSvc = rawSvc.replace(/\.service$/, '');
+      const unit = state.services[cleanSvc];
+      if (!unit) {
+        return { stdout: '', stderr: `Unit ${cleanSvc}.service could not be found.`, exitCode: 4 };
+      }
+
+      if (action === 'status') {
+        const bullet = unit.active === 'active (running)' ? '●' : unit.active === 'failed' ? '×' : '○';
+        const out = [
+          `${bullet} ${cleanSvc}.service - ${unit.description}`,
+          `     Loaded: loaded (/etc/systemd/system/${cleanSvc}.service; ${unit.enabled})`,
+          `     Active: ${unit.active}`,
+        ].join('\n');
+        return { stdout: out + '\n', stderr: '', exitCode: unit.active === 'active (running)' ? 0 : 3 };
+      }
+
+      if (action === 'is-active') {
+        const shortState = unit.active === 'active (running)' ? 'active' : unit.active === 'failed' ? 'failed' : 'inactive';
+        return { stdout: shortState + '\n', stderr: '', exitCode: shortState === 'active' ? 0 : 3 };
+      }
+
+      if (action === 'is-enabled') {
+        return { stdout: unit.enabled + '\n', stderr: '', exitCode: unit.enabled === 'enabled' ? 0 : 1 };
+      }
+
+      if (action === 'start' || action === 'restart') {
+        // Real dependency check: worker needs redis running!
+        if (cleanSvc === 'worker' && state.services.redis?.active !== 'active (running)') {
+          unit.active = 'failed';
+          unit.logs.push('Dec 10 09:20:01 prod-01 worker[2410]: ERROR: Cannot connect to redis://127.0.0.1:6379');
+          return {
+            stdout: '',
+            stderr: 'Job for worker.service failed because redis.service is not running. Start redis first.',
+            exitCode: 1,
+          };
+        }
+        unit.active = 'active (running)';
+        unit.logs.push(`Dec 10 09:20:05 prod-01 systemd[1]: Started ${unit.description}.`);
+        return { stdout: '', stderr: '', exitCode: 0 };
+      }
+
+      if (action === 'stop') {
+        unit.active = 'inactive (dead)';
+        return { stdout: '', stderr: '', exitCode: 0 };
+      }
+
+      if (action === 'reload') {
+        if (unit.active !== 'active (running)') {
+          return { stdout: '', stderr: `${cleanSvc}.service is not active, cannot reload.`, exitCode: 1 };
+        }
+        unit.reloaded = true;
+        unit.logs.push(`Dec 10 09:20:02 prod-01 systemd[1]: Reloaded ${unit.description}.`);
+        return { stdout: '', stderr: '', exitCode: 0 };
+      }
+
+      if (action === 'enable') {
+        unit.enabled = 'enabled';
+        if (hasNowFlag) {
+          if (cleanSvc === 'worker' && state.services.redis?.active !== 'active (running)') {
+            return { stdout: '', stderr: 'Job for worker.service failed because redis.service is not running.', exitCode: 1 };
+          }
+          unit.active = 'active (running)';
+        }
+        return {
+          stdout: `Created symlink /etc/systemd/system/multi-user.target.wants/${cleanSvc}.service -> /etc/systemd/system/${cleanSvc}.service.\n`,
+          stderr: '',
+          exitCode: 0,
+        };
+      }
+
+      if (action === 'disable') {
+        unit.enabled = 'disabled';
+        if (hasNowFlag) unit.active = 'inactive (dead)';
+        return {
+          stdout: `Removed "/etc/systemd/system/multi-user.target.wants/${cleanSvc}.service".\n`,
+          stderr: '',
+          exitCode: 0,
+        };
+      }
+
+      return { stdout: '', stderr: `Unknown command verb ${action}.`, exitCode: 1 };
+    }
+
+    case 'journalctl': {
+      let unitFilter = '';
+      let maxLines = 50;
+      let errorsOnly = false;
+
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i];
+        if ((a === '-u' || a === '--unit') && args[i + 1]) {
+          unitFilter = args[i + 1].replace(/\.service$/, '');
+          i++;
+        } else if (a.startsWith('--unit=')) {
+          unitFilter = a.slice('--unit='.length).replace(/\.service$/, '');
+        } else if (a === '-n' && args[i + 1]) {
+          maxLines = Number(args[i + 1]) || 50;
+          i++;
+        } else if (/^-n\d+$/.test(a)) {
+          maxLines = Number(a.slice(2)) || 50;
+        } else if ((a === '-p' || a === '--priority') && args[i + 1]) {
+          if (/err|crit|alert|emerg|3|2|1|0/i.test(args[i + 1])) errorsOnly = true;
+          i++;
+        } else if (a.startsWith('--priority=')) {
+          if (/err|crit|alert|emerg|3|2|1|0/i.test(a.slice('--priority='.length))) errorsOnly = true;
+        }
+      }
+
+      let logLines: string[] = [];
+      if (unitFilter) {
+        const unit = state.services[unitFilter];
+        if (!unit) {
+          return { stdout: '-- No entries --\n', stderr: '', exitCode: 0 };
+        }
+        logLines = [...unit.logs];
+      } else {
+        logLines = Object.values(state.services).flatMap((u) => u.logs);
+      }
+
+      if (errorsOnly) {
+        logLines = logLines.filter((l) => /ERROR|Failed|FAILURE/i.test(l));
+      }
+
+      const sliced = logLines.slice(-maxLines);
+      return {
+        stdout: sliced.length ? sliced.join('\n') + '\n' : '-- No entries --\n',
+        stderr: '',
+        exitCode: 0,
+      };
     }
 
     case 'ss': {
@@ -953,15 +1199,17 @@ export async function runLinuxQuestion(
   }
 
   const fs = createInitialFS();
-  const state = {
+  const state: LinuxRunState = {
     cwd: '/home/learner',
     env: {
       USER: 'learner',
       HOME: '/home/learner',
       PATH: '/usr/local/bin:/usr/bin:/bin',
-    } as Record<string, string>,
+    },
     lastExitCode: 0,
     strictExit: false,
+    daemonReloaded: false,
+    services: createInitialServices(),
   };
   let totalStdout = '';
   let totalStderr = '';
@@ -1123,6 +1371,39 @@ export async function runLinuxQuestion(
           label: check.label,
           passed: ok,
           detail: ok ? undefined : `Expected ${check.target} to contain "${check.expected}"`,
+        });
+        break;
+      }
+      case 'service_state': {
+        if (check.target === 'daemon-reload') {
+          const ok = state.daemonReloaded;
+          checks.push({
+            label: check.label,
+            passed: ok,
+            detail: ok ? undefined : 'Run `systemctl daemon-reload` first to pick up unit file changes.',
+          });
+          break;
+        }
+        const unit = state.services[check.target];
+        const reqs = (check.expected ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+        let ok = Boolean(unit);
+        if (unit) {
+          for (const r of reqs) {
+            if (r === 'active' && unit.active !== 'active (running)') ok = false;
+            if (r === 'inactive' && unit.active !== 'inactive (dead)') ok = false;
+            if (r === 'enabled' && unit.enabled !== 'enabled') ok = false;
+            if (r === 'disabled' && unit.enabled !== 'disabled') ok = false;
+            if (r === 'reloaded' && !unit.reloaded) ok = false;
+          }
+        }
+        checks.push({
+          label: check.label,
+          passed: ok,
+          detail: ok
+            ? undefined
+            : unit
+              ? `Current ${check.target}.service state: ${unit.active}, ${unit.enabled}${unit.reloaded ? ', reloaded' : ''}`
+              : `Service ${check.target} not found`,
         });
         break;
       }

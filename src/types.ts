@@ -88,7 +88,16 @@ export interface Question {
     sqlOrderMatters?: boolean;
     linuxChecks?: {
       label: string;
-      type: 'stdout_includes' | 'stdout_exact' | 'file_exists' | 'dir_exists' | 'file_missing' | 'file_mode' | 'command_includes' | 'file_content_includes';
+      type:
+        | 'stdout_includes'
+        | 'stdout_exact'
+        | 'file_exists'
+        | 'dir_exists'
+        | 'file_missing'
+        | 'file_mode'
+        | 'command_includes'
+        | 'file_content_includes'
+        | 'service_state';
       target: string;
       expected?: string;
     }[];

@@ -295,12 +295,12 @@ export const CHEATSHEETS: CheatsheetItem[] = [
     track: 'linux',
     column: 3,
     category: 'Permissions & Ops',
-    goal: 'Processes, Services, Disk & Ports',
-    syntax: 'ps aux | grep nginx\nsystemctl status nginx\ndf -h && du -sh /var/log/*\nss -tulnp',
-    example: 'kill -15 <PID>',
-    miniPreview: 'nginx active\n:443 LISTEN',
-    plainTip: '30-second outage triage: `df -h` (disk), `systemctl status` (daemon), `ps aux` (CPU/RAM), `ss -tulnp` (listening ports).',
-    relatedQuestionId: 'lx-24',
+    goal: 'systemd, journalctl, Disk & Ports',
+    syntax: 'systemctl --failed\nsystemctl enable --now redis\nsystemctl daemon-reload\njournalctl -u worker -p err\ndf -h && ss -tulnp',
+    example: 'systemctl reload nginx',
+    miniPreview: 'enable --now\njournalctl -u',
+    plainTip: 'Outage triage: `systemctl --failed` → `journalctl -u <svc>` → `df -h` → `ss -tulnp`. Run `daemon-reload` after editing `.service` files.',
+    relatedQuestionId: 'lx-38',
   },
 
   // ===================== SQL (12 — 100% of 14 KB Chapters) =====================

@@ -92,7 +92,7 @@ const LINUX_COMMANDS = new Set([
   'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'grep', 'wc', 'sort', 'uniq', 'find',
   'mkdir', 'touch', 'cp', 'mv', 'rm', 'chmod', 'echo', 'export', 'sed', 'awk',
   'cut', 'tr', 'diff', 'tar', 'gzip', 'zip', 'unzip', 'curl', 'wget', 'ssh', 'sudo',
-  'ln', 'df', 'ps', 'free', 'systemctl', 'ss', 'env', 'set', 'test', 'exit',
+  'ln', 'df', 'ps', 'free', 'systemctl', 'journalctl', 'ss', 'env', 'set', 'test', 'exit', 'sudo',
 ]);
 
 const PS_KEYWORDS = new Set([

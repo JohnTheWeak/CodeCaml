@@ -1650,4 +1650,257 @@ echo $APP_ENV`,
       ],
     },
   },
+  {
+    id: 'lx-34',
+    track: 'linux',
+    order: 34,
+    topic: 'Services (systemd)',
+    title: 'Start & Enable Redis on Boot',
+    difficulty: 'Easy',
+    description:
+      '`redis` is currently stopped (`inactive`) and `disabled`. Start it now AND enable it so it starts automatically after a reboot (e.g. `systemctl enable --now redis` or `systemctl start` + `systemctl enable`).',
+    shortExplanation:
+      '`systemctl start` only starts a service right now; `systemctl enable` only schedules it for the next boot. Combining them with `systemctl enable --now <service>` does both in one command.',
+    contextNote: 'Sandbox initial state: `redis.service` is `inactive (dead)` and `disabled`.',
+    visual: {
+      type: 'linux-pipe',
+      title: 'Start Now + Enable on Boot',
+      caption: '`enable --now` turns on both runtime state (`active`) and boot symlink (`enabled`).',
+      data: {
+        stages: ['redis (dead, disabled)', 'systemctl enable --now redis', 'active (running) + enabled'],
+        lines: [
+          { text: 'Loaded: loaded (/etc/systemd/system/redis.service; enabled)', match: true },
+          { text: 'Active: active (running)', match: true },
+        ],
+      },
+    },
+    challengeStarter: `# Start redis now AND enable it to start automatically on boot
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Use `systemctl enable --now redis` (or `start` + `enable`).',
+      starterCode: `systemctl ___ --now redis
+`,
+    },
+    hints: [
+      'Use `enable` to persist across reboots and `--now` to also start it right away.',
+      'Alternatively run two commands: `systemctl start redis && systemctl enable redis`.',
+      'Run `systemctl enable --now redis`.',
+    ],
+    answer: `systemctl enable --now redis`,
+    answerExplanation:
+      '`systemctl enable --now redis` creates the boot symlink and starts `redis.service` immediately so it is both `active (running)` and `enabled`.',
+    relatedCheatsheetIds: ['lx-cs-sysadmin'],
+    validation: {
+      linuxChecks: [
+        { label: 'Uses `systemctl`', type: 'command_includes', target: 'systemctl' },
+        { label: '`redis.service` is active (running) and enabled', type: 'service_state', target: 'redis', expected: 'active,enabled' },
+      ],
+    },
+  },
+  {
+    id: 'lx-35',
+    track: 'linux',
+    order: 35,
+    topic: 'Services (systemd)',
+    title: 'Zero-Downtime Config Reload (nginx)',
+    difficulty: 'Easy',
+    description:
+      'You updated an SSL certificate in Nginx\'s config. Apply the new config to `nginx` **without dropping active user connections** using `systemctl reload`.',
+    shortExplanation:
+      '`systemctl restart` kills and recreates the process (briefly dropping traffic). `systemctl reload` tells the service to re-read its config gracefully with zero downtime.',
+    contextNote: '`nginx.service` is currently `active (running)`.',
+    visual: {
+      type: 'linux-pipe',
+      title: 'reload vs. restart on Live Web Servers',
+      caption: '`reload` refreshes configuration in place without dropping open connections.',
+      data: {
+        stages: ['Updated nginx.conf', 'systemctl reload nginx', 'Config Applied (0 Downtime)'],
+        lines: [
+          { text: 'nginx.service stays active (running) with zero dropped requests', match: true },
+        ],
+      },
+    },
+    challengeStarter: `# Reload nginx configuration gracefully without restarting the daemon
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Fill in the graceful `systemctl` action for `nginx`.',
+      starterCode: `systemctl ___ nginx
+`,
+    },
+    hints: [
+      'Avoid `restart` when you only want to re-read config files.',
+      'Use `reload` instead of `restart`.',
+      'Run `systemctl reload nginx`.',
+    ],
+    answer: `systemctl reload nginx`,
+    answerExplanation:
+      '`systemctl reload nginx` signals Nginx to re-read its configuration files gracefully while keeping active client connections alive.',
+    relatedCheatsheetIds: ['lx-cs-sysadmin'],
+    validation: {
+      linuxChecks: [
+        { label: 'Uses `reload` (not restart)', type: 'command_includes', target: 'reload' },
+        { label: '`nginx.service` stays active and reloaded', type: 'service_state', target: 'nginx', expected: 'active,reloaded' },
+      ],
+    },
+  },
+  {
+    id: 'lx-36',
+    track: 'linux',
+    order: 36,
+    topic: 'Services (systemd)',
+    title: 'Find All Failed Services (--failed)',
+    difficulty: 'Core',
+    description:
+      'An alert fired on the production host. List all failed `systemd` services using `systemctl --failed` (or `systemctl list-units --type=service --state=failed`) to identify which unit crashed.',
+    shortExplanation:
+      '`systemctl --failed` immediately surfaces every broken service on a Linux host without making you guess service names one by one.',
+    contextNote: 'One of the 4 sandbox units (`nginx`, `postgresql`, `redis`, `worker`) is currently in a `failed` state.',
+    visual: {
+      type: 'linux-pipe',
+      title: 'Spotting Crashed Services Fast',
+      caption: '`systemctl --failed` filters the unit table down to broken services only.',
+      data: {
+        stages: ['All systemd units', 'systemctl --failed', 'worker.service (failed)'],
+        lines: [
+          { text: 'nginx.service       loaded active   running', match: false },
+          { text: 'postgresql.service  loaded active   running', match: false },
+          { text: 'worker.service      loaded failed   failed  Background Job Worker', match: true },
+        ],
+      },
+    },
+    challengeStarter: `# List all failed systemd services on this server
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Pass the `--failed` flag to `systemctl`.',
+      starterCode: `systemctl ___
+`,
+    },
+    hints: [
+      'Short form: `systemctl --failed`.',
+      'Long form: `systemctl list-units --type=service --state=failed`.',
+      'Run `systemctl --failed` to spot `worker.service`.',
+    ],
+    answer: `systemctl --failed`,
+    answerExplanation:
+      '`systemctl --failed` immediately isolates `worker.service` as the failed unit so you can inspect its logs next.',
+    relatedCheatsheetIds: ['lx-cs-sysadmin'],
+    validation: {
+      linuxChecks: [
+        { label: 'Uses `systemctl`', type: 'command_includes', target: 'systemctl' },
+        { label: 'Identifies failed `worker.service`', type: 'stdout_includes', target: 'worker.service' },
+        { label: 'Shows `failed` state', type: 'stdout_includes', target: 'failed' },
+      ],
+    },
+  },
+  {
+    id: 'lx-37',
+    track: 'linux',
+    order: 37,
+    topic: 'Services (systemd)',
+    title: 'Diagnose a Crashed Service (journalctl -u)',
+    difficulty: 'Core',
+    description:
+      '`worker.service` is in a failed state. Read its `systemd` journal logs using `journalctl -u worker` (you can also add `-p err` or `-n 20`) to uncover why it crashed.',
+    shortExplanation:
+      '`journalctl -u <service>` reads the structured logs captured by `systemd` for that exact unit — including startup errors, exit codes, and stack traces.',
+    contextNote: 'Use `journalctl -u worker` to see the exact `ERROR:` line explaining why `worker.service` exited.',
+    visual: {
+      type: 'linux-pipe',
+      title: 'Reading Service Logs With journalctl',
+      caption: '`-u worker` filters the system journal strictly to `worker.service`.',
+      data: {
+        stages: ['systemd journal', 'journalctl -u worker', 'ERROR: Cannot connect to redis'],
+        lines: [
+          { text: 'worker[2210]: Starting Background Job Worker...', match: false },
+          { text: 'worker[2210]: ERROR: Cannot connect to redis://127.0.0.1:6379', match: true },
+          { text: 'systemd[1]: Failed to start Background Job Worker.', match: true },
+        ],
+      },
+    },
+    challengeStarter: `# Inspect journalctl logs for the failed worker service
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Use `journalctl` with `-u` followed by the service name.',
+      starterCode: `journalctl ___ worker
+`,
+    },
+    hints: [
+      'Filter journal logs to a single unit using `-u <service>`.',
+      'Optional flags: `-p err` (errors only), `-n 20` (last 20 lines), `--no-pager`.',
+      'Run `journalctl -u worker`.',
+    ],
+    answer: `journalctl -u worker`,
+    answerExplanation:
+      '`journalctl -u worker` immediately reveals `ERROR: Cannot connect to redis://127.0.0.1:6379`, showing that `redis` must be started before `worker` can recover.',
+    relatedCheatsheetIds: ['lx-cs-sysadmin'],
+    validation: {
+      linuxChecks: [
+        { label: 'Uses `journalctl`', type: 'command_includes', target: 'journalctl' },
+        { label: 'Uncovers the Redis connection error', type: 'stdout_includes', target: 'Cannot connect to redis://127.0.0.1:6379' },
+      ],
+    },
+  },
+  {
+    id: 'lx-38',
+    track: 'linux',
+    order: 38,
+    topic: 'Services (systemd)',
+    title: 'Full Outage Recovery (daemon-reload + Dependency)',
+    difficulty: 'Interview',
+    description:
+      'You just edited `/etc/systemd/system/worker.service`, and `worker` previously failed because `redis` was stopped. Recover the stack cleanly in 3 steps: reload systemd unit files (`systemctl daemon-reload`), start `redis`, and restart `worker` — then confirm `worker` is active.',
+    shortExplanation:
+      'After editing any `.service` file, `systemd` ignores changes until you run `systemctl daemon-reload`. And if service A depends on service B (`redis`), start the dependency first before restarting A.',
+    contextNote: 'Try restarting `worker` before starting `redis` — the sandbox enforces the real dependency failure!',
+    visual: {
+      type: 'linux-pipe',
+      title: '3-Step systemd Recovery Runbook',
+      caption: 'Reload unit definitions → start dependency (`redis`) → restart `worker`.',
+      data: {
+        stages: ['systemctl daemon-reload', 'systemctl start redis', 'systemctl restart worker'],
+        lines: [
+          { text: 'redis.service  → active (running)', match: true },
+          { text: 'worker.service → active (running)', match: true },
+        ],
+      },
+    },
+    challengeStarter: `# 1. Reload unit files (systemctl daemon-reload)
+# 2. Start redis
+# 3. Restart worker
+# 4. Check worker status (systemctl is-active worker or systemctl status worker)
+`,
+    guided: {
+      kind: 'fill-blank',
+      instruction: 'Chain `daemon-reload`, starting `redis`, restarting `worker`, and checking `is-active`.',
+      starterCode: `systemctl ___
+systemctl start ___
+systemctl restart worker
+systemctl is-active worker
+`,
+    },
+    hints: [
+      'Pick up `.service` file changes with `systemctl daemon-reload`.',
+      'Start the dependency first: `systemctl start redis` (or `enable --now redis`).',
+      'Then run `systemctl restart worker` and verify with `systemctl is-active worker`.',
+    ],
+    answer: `systemctl daemon-reload
+systemctl start redis
+systemctl restart worker
+systemctl is-active worker`,
+    answerExplanation:
+      '`daemon-reload` refreshes the edited unit file, starting `redis` satisfies the dependency, and `systemctl restart worker` brings the worker cleanly back to `active`.',
+    relatedCheatsheetIds: ['lx-cs-sysadmin'],
+    validation: {
+      linuxChecks: [
+        { label: 'Ran `systemctl daemon-reload`', type: 'service_state', target: 'daemon-reload' },
+        { label: '`redis.service` is active (running)', type: 'service_state', target: 'redis', expected: 'active' },
+        { label: '`worker.service` recovered to active (running)', type: 'service_state', target: 'worker', expected: 'active' },
+        { label: 'Verified active output', type: 'stdout_includes', target: 'active' },
+      ],
+    },
+  },
 ];

@@ -1698,4 +1698,134 @@ cat config.ini 2>/dev/null || echo "Using defaults"`,
     },
     practiceQuestionIds: ['lx-31', 'lx-32', 'lx-33'],
   },
+  {
+    id: 'kb-lx-systemd',
+    track: 'linux',
+    topicGroupId: 'sysadmin',
+    title: 'Managing Services With systemd (systemctl & journalctl)',
+    subtitle: 'Controlling background daemons, writing clean .service unit files, and diagnosing crashes with journalctl.',
+    readMinutes: 6,
+    mentalModel:
+      'Think of **`systemd`** as the control room of a Linux server. Instead of starting programs manually in random terminals, `systemd` launches every background daemon in dependency order, restarts crashed apps automatically, and pipes every service\'s stdout/stderr into a centralized flight recorder called **`journalctl`**.',
+    sections: [
+      {
+        heading: '1. Service Lifecycle: `status`, `start`, `stop`, `reload` vs. `restart`',
+        body: 'Always inspect with **`systemctl status`** first — it is read-only and shows whether a unit is `active (running)`, `inactive (dead)`, or `failed`. When updating config files on a live web server like `nginx`, prefer **`reload`** (re-reads config with zero downtime) over **`restart`** (stops and restarts the process, dropping live connections).',
+        code: `# Read-only inspection (always start here)
+systemctl status nginx --no-pager
+
+# Graceful zero-downtime config refresh
+sudo systemctl reload nginx
+
+# Full stop + start (when binaries or env vars change)
+sudo systemctl restart worker`,
+        note: 'Use `systemctl is-active nginx` in scripts — it prints `active` and returns exit code `0` (or `3` if stopped/failed).',
+      },
+      {
+        heading: '2. Boot Persistence: `start` vs. `enable` (`enable --now`)',
+        body: 'A classic beginner surprise: **`systemctl start`** only starts a service **right now** (it stays dead after a reboot), while **`systemctl enable`** only schedules it for the **next boot** (it does NOT start it now). Adding **`--now`** does both cleanly in one command.',
+        code: `# Start immediately AND enable on every future reboot
+sudo systemctl enable --now redis
+
+# Stop immediately AND disable on future reboots
+sudo systemctl disable --now redis
+
+# Check boot state in scripts
+systemctl is-enabled redis`,
+      },
+      {
+        heading: '3. Anatomy of a `.service` Unit File & `daemon-reload`',
+        body: 'Custom services live in **`/etc/systemd/system/<name>.service`** and have three short sections: **`[Unit]`** (description & startup order), **`[Service]`** (what command to run, as which user, and restart policy), and **`[Install]`** (when to start at boot). Whenever you create or edit a `.service` file, you **must** run **`sudo systemctl daemon-reload`** so `systemd` re-reads it.',
+        code: `# /etc/systemd/system/worker.service
+[Unit]
+Description=Background Job Worker
+After=network.target redis.service
+
+[Service]
+User=app
+WorkingDirectory=/opt/worker
+ExecStart=/usr/bin/python3 /opt/worker/main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target`,
+        note: 'After saving `/etc/systemd/system/worker.service`, always run `sudo systemctl daemon-reload` before `systemctl restart worker`.',
+      },
+      {
+        heading: '4. Finding Crashes & Reading Logs With `--failed` & `journalctl`',
+        body: 'When a server misbehaves, run **`systemctl --failed`** to list every crashed unit immediately. Then pull that unit\'s structured logs with **`journalctl -u <service>`** — add **`-p err`** for error lines only, **`-n 30`** for the last 30 lines, or **`-f`** to follow live logs.',
+        code: `# List every failed service on the host
+systemctl --failed
+
+# Read logs for worker.service (last 30 lines, no pager)
+journalctl -u worker -n 30 --no-pager
+
+# Filter to errors only since 1 hour ago
+journalctl -u worker -p err --since "1 hour ago"`,
+      },
+    ],
+    visual: {
+      type: 'linux-pipe',
+      title: 'Standard systemd Outage Triage Flow',
+      caption: 'Spot the failed unit → inspect `journalctl -u` → fix dependency → restart cleanly.',
+      data: {
+        stages: ['systemctl --failed', 'journalctl -u worker -p err', 'start redis && restart worker'],
+        lines: [
+          { text: 'worker.service loaded failed failed Background Job Worker', match: true },
+          { text: 'ERROR: Cannot connect to redis://127.0.0.1:6379', match: true },
+          { text: 'redis.service + worker.service → active (running)', match: true },
+        ],
+      },
+    },
+    gotchas: [
+      {
+        mistake: 'Editing a `.service` file and running `systemctl restart` without `daemon-reload`',
+        why: '`systemd` caches unit files in memory, so your edits are ignored until you tell `systemd` to reload unit definitions.',
+        fix: 'Always run **`sudo systemctl daemon-reload`** right after editing or adding any file in `/etc/systemd/system/`.',
+      },
+      {
+        mistake: 'Running `systemctl start redis` and assuming it will survive a server reboot',
+        why: '`start` only launches the process for the current session; without `enable`, it stays stopped after a reboot.',
+        fix: 'Use **`sudo systemctl enable --now redis`** (or verify afterwards with `systemctl is-enabled redis`).',
+      },
+      {
+        mistake: 'Using `kill -9` on a `systemd`-managed service to stop it',
+        why: 'Services with `Restart=always` or `Restart=on-failure` are immediately respawned by `systemd` when killed directly.',
+        fix: 'Always manage daemon lifecycles through **`sudo systemctl stop <service>`** or **`restart`**.',
+      },
+    ],
+    interviewTips: [
+      '**"What is the difference between `systemctl reload` and `restart`?"** — `reload` tells the running daemon to re-read its config files without dropping active connections (zero downtime); `restart` stops and starts a brand-new process.',
+      '**"What is the difference between `start` and `enable`?"** — `start` affects the service **right now**; `enable` creates a boot symlink so it starts automatically after a **reboot** (`enable --now` does both).',
+      '**"How do you deploy a new `.service` file and troubleshoot it if it fails?"** — Put it in `/etc/systemd/system/`, run `sudo systemctl daemon-reload`, `sudo systemctl enable --now <svc>`, and inspect failures with `systemctl status <svc>` and `journalctl -u <svc> -p err`.',
+    ],
+    styleGuide: {
+      title: 'Production-Safe Background Services',
+      messyCode: `# Fragile hack: runs as root, dies on reboot, no log rotation
+nohup python3 /opt/worker/main.py > /tmp/worker.log 2>&1 &`,
+      cleanCode: `# /etc/systemd/system/worker.service
+[Unit]
+Description=Background Job Worker
+After=network.target redis.service
+
+[Service]
+User=app
+ExecStart=/usr/bin/python3 /opt/worker/main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target`,
+      whyBetter:
+        'A proper `.service` unit runs under a least-privilege user (`User=app`), waits for dependencies (`After=redis.service`), restarts cleanly on crashes, survives reboots, and logs natively to `journalctl`.',
+      rules: [
+        'Always set a non-root `User=` in `[Service]` unless root is strictly required.',
+        'Declare dependencies with `After=` / `Wants=` so services boot in the right order.',
+        'Set `Restart=on-failure` and `RestartSec=5` to recover from transient crashes without tight crash loops.',
+        'Run `sudo systemctl daemon-reload` after every `.service` edit and verify with `systemctl status` + `journalctl -u`.',
+      ],
+    },
+    practiceQuestionIds: ['lx-24', 'lx-34', 'lx-35', 'lx-36', 'lx-37', 'lx-38'],
+  },
 ];
